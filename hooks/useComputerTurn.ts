@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { type Difficulty } from "@/lib/game";
 import type { GameState, MoveAttempt, MoveResult } from "@/lib/game/types";
 import type { LocalEngine } from "@/hooks/useLocalGame";
@@ -34,14 +34,17 @@ export function useComputerTurn(
   // One worker is reused across turns so the search runs JIT-warm and the
   // chunk loads once. A worker still searching when its turn is cancelled is
   // terminated (the search is synchronous), and the next turn starts a new one.
+  const sequence = useRef(0);
   const idleWorker = useRef<Worker | null>(null);
-  useEffect(() => () => idleWorker.current?.terminate(), []);
-  useEffect(() => {
+  useLayoutEffect(() => () => idleWorker.current?.terminate(), []);
+  useLayoutEffect(() => {
     if (!thinking || !game || !engine) return;
     setFailure("");
     let cancelled = false,
       settled = false;
-    const revision = game.revision;
+    const revision = game.revision,
+      requestId = ++sequence.current;
+    let delay: ReturnType<typeof setTimeout> | undefined;
     const level = DIFFICULTY[difficulty];
     const fallback = engine.movesFor(game)[0];
     const apply = (move: MoveAttempt | undefined) => {
@@ -57,7 +60,7 @@ export function useComputerTurn(
       performance.now() + (game.battle.last?.ply === game.ply ? 1200 : 0);
     const commit = (move: MoveAttempt | undefined) => {
       const wait = readyAt - performance.now();
-      if (wait > 0) setTimeout(() => apply(move), wait);
+      if (wait > 0) delay = setTimeout(() => apply(move), wait);
       else apply(move);
     };
     let worker: Worker | undefined,
@@ -72,13 +75,20 @@ export function useComputerTurn(
         new Worker(new URL("../lib/ai/worker.ts", import.meta.url));
       idleWorker.current = worker;
       worker.onmessage = (e) => {
-        if (e.data.revision !== revision) return;
+        if (
+          cancelled ||
+          !searching ||
+          e.data.requestId !== requestId ||
+          e.data.revision !== revision
+        )
+          return;
         searching = false;
         if (e.data.error)
           setFailure("Computer search recovered with a legal move.");
         commit(e.data.result?.moves[0] ?? fallback);
       };
       worker.onerror = () => {
+        if (cancelled || !searching) return;
         searching = false;
         discard();
         setFailure("Computer search recovered with a legal move.");
@@ -87,6 +97,7 @@ export function useComputerTurn(
       searching = true;
       worker.postMessage({
         revision,
+        requestId,
         input: {
           board: game.board,
           rights: game.rights,
@@ -95,22 +106,34 @@ export function useComputerTurn(
           budgetMs: level.budgetMs,
           spreadCp: level.spreadCp,
           positions: game.positions,
+          // Quiet routes are advisory only. Old saves need no new fields.
+          recentRoutes: game.moves
+            .slice(-12)
+            .flatMap(
+              ({ text }) =>
+                text.match(/Black king ([a-h][1-8] → [a-h][1-8])/i)?.slice(1) ??
+                [],
+            ),
           rules: "battle",
           units: engine.unitGrid(game),
           battle: engine.rulesFor(game).battle,
         },
       });
     } catch {
+      searching = false;
+      discard();
       commit(fallback);
     }
     const watchdog = setTimeout(() => {
-      if (searching) discard();
+      if (!searching) return;
+      discard();
       searching = false;
       commit(fallback);
     }, level.watchdogMs);
     return () => {
       cancelled = true;
       clearTimeout(watchdog);
+      clearTimeout(delay);
       if (searching) discard();
     };
   }, [thinking, game, engine, difficulty, submit, onMessage]);

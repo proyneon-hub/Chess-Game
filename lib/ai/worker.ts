@@ -1,11 +1,15 @@
 import { type BattleSearchInput, searchBattle } from "@/lib/battle/search";
 self.onmessage = (
-  event: MessageEvent<{ revision: number; input: BattleSearchInput }>,
+  event: MessageEvent<{
+    revision: number;
+    requestId: number;
+    input: BattleSearchInput;
+  }>,
 ) => {
-  const { revision, input } = event.data;
+  const { requestId, revision, input } = event.data;
   try {
-    self.postMessage({ revision, result: searchBattle(input) });
+    self.postMessage({ requestId, revision, result: searchBattle(input) });
   } catch {
-    self.postMessage({ revision, error: "Search unavailable." });
+    self.postMessage({ requestId, revision, error: "Search unavailable." });
   }
 };

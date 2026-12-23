@@ -72,22 +72,48 @@ the same attack rolls the same dice.
 
 ## Computer opponent
 
-In `lib/battle/search.ts` an attack is a chance node weighed by the exact dice odds over three outcomes: defender
-defeated, attacker fallen, or everyone surviving with averaged HP loss. The
-outcomes of a battle cannot share a search window, so each is searched one
-ply shallower than a quiet move. The evaluation is the chess evaluation less
-what each side's wounds cost, with king HP weighted heavily.
+The worker searches legal Battle Chess actions, including all four promotions.
+For each attack it calls `strike` on every independent pair of d6 rolls. Within
+one action it groups rolls by remaining attacker and defender HP. Overkill can
+produce the same position, while different wounds can change the best reply.
+Each outcome gets its own reply search before the scores are averaged. The
+worker receives visible stats and rules and has no access to the game's dice
+stream.
 
-| Level    | Depth | Time budget | Notes                                            |
-| -------- | ----- | ----------- | ------------------------------------------------ |
-| Easy     | 1     | 150 ms      | Plays any move within 0.8 pawns of its best      |
-| Normal   | 3     | 400 ms      | About 12 ms per move in the balance runs         |
-| Advanced | 5     | 1.5 s       | About 500 ms per move; reached depth 5 (least 4) |
+| Level    | Maximum regular depth | Soft limit | Worker watchdog | Selection |
+| -------- | --------------------- | ---------- | --------------- | --------- |
+| Easy     | 1                     | 150 ms     | 1.5 s           | Random within 80 centipawns |
+| Normal   | 3                     | 500 ms     | 2.5 s           | Best defence and expected score |
+| Advanced | 5                     | 1.5 s      | 5 s             | Deeper iterative search |
 
-In the browser, Advanced replied in a median of 0.2 s and at most 1.5 s over
-45 moves, including the one-second pause after a player's battle.
+At depth two every root action faces the opponent's best immediate reply
+for each outcome. At depth three with six or fewer pieces, the search also
+considers one more attack or promotion at the horizon if it improves on
+the static score. Advanced can then search full fourth and fifth plies.
+Actual depth depends on the position and available time. The first action's
+one-ply evaluation is indivisible, even with a zero deadline or tiny node cap.
+A timeout during that pass keeps only complete scores eligible to win.
+Later passes replace the ranking only when all actions finish.
 
-## Measurements
+Normal and Advanced prioritize immediate king defeat odds, including death
+on a repel and the opponent's most lethal available strike. Expected king
+damage also weighs against a move. Terminal wins and losses dominate the
+positional evaluation, which considers material, wounds, piece placement,
+mobility and pawns on the verge of promotion.
+
+The reducer clears repetition counts whenever HP changes. Search uses those
+counts and the reversible search path only while the halfmove clock confirms
+there has been no reset. Fivefold repetition, 150 halfmoves and no legal moves
+score as draws. Separately, the worker receives recent quiet Black king routes
+from the last 12 plies of move text. It can avoid reversing one with a quiet
+king move within 20 centipawns, given equal immediate defeat odds, no greater
+expected king damage and no more exact repetitions. Route history never
+triggers a draw. No save fields changed.
+
+See [Change 2 measurements](computer-opponent.md) for current timings.
+The older balance and tuning runs below describe the previous opponent.
+
+## Historical measurements
 
 `npx tsx scripts/battle-balance.ts` plays the computer against itself through
 the real reducer (300-ply cap). The runs below used `--nodes 5000000`, which

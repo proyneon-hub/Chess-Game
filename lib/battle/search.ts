@@ -1,13 +1,10 @@
-// The computer's search for Battle Chess. Separate from lib/ai/search.ts so
-// the older rules' search stays byte-identical. Battles are chance nodes:
-// each attack is weighed over its outcomes (defender defeated, defender
-// wounded or attacker repelled, attacker fallen) using the exact dice odds.
 import {
   type Board,
   type ChessRights,
   type Side,
   applyMove,
   isWhite,
+  squareName,
 } from "@/lib/chess";
 import { material, nextRights, positionKey } from "@/lib/chessRules";
 import { evaluateBoard } from "@/lib/ai/evaluate";
@@ -19,6 +16,7 @@ import {
   type UnitGrid,
   freshUnit,
   odds,
+  strike,
 } from "./stats";
 
 export type BattleSearchInput = {
@@ -30,7 +28,9 @@ export type BattleSearchInput = {
   depth: number;
   budgetMs: number;
   maxNodes?: number;
-  /** Repetition counts from the game. */
+  /** Recent quiet king moves, used only for choosing between similar defences. */
+  recentRoutes?: string[];
+  /** Live counts since the last irreversible move, including every HP change. */
   positions?: Record<string, number>;
   /** Play a random move among those within this many centipawns of the best. */
   spreadCp?: number;
@@ -58,7 +58,7 @@ function oddsCache(rules: BattleRules) {
     return o;
   };
 }
-const WIN = 99000,
+const WIN = 1000000,
   KING_HP = 220,
   WOUND = 0.6;
 
@@ -77,6 +77,9 @@ export function evaluateBattle(board: Board, units: UnitGrid): number {
             ? KING_HP * lost
             : material[kind] * WOUND * (lost / u.maxHp);
       score += isWhite(p) ? -cost : cost;
+      // Pawns one push away force a response even at the horizon.
+      if (kind === "p" && r === (isWhite(p) ? 1 : 6))
+        score += isWhite(p) ? 140 : -140;
     }
   return score;
 }
@@ -84,7 +87,7 @@ const worth = (p: string, u: BattleUnit) =>
   p.toLowerCase() === "k"
     ? KING_HP * u.maxHp
     : material[p.toLowerCase()] * (1 - WOUND + (WOUND * u.hp) / u.maxHp);
-/** Expected material swing of one attack, for ordering and the leaf bonus. */
+/** Expected material swing of one attack, for ordering only. */
 function expectedGain(
   n: Node,
   m: BattleMove,
@@ -139,52 +142,63 @@ function advance(n: Node, m: BattleMove, rules: BattleRules): Node {
   }
   return { board, units, rights: nextRights(n.board, n.rights, m) };
 }
-/** Outcomes of a move with their probabilities (one entry if no battle). */
-function outcomes(
+// For a fixed move the surviving HP pair determines the entire next state.
+// Overkill rolls coalesce, but distinct wounds and repels never do.
+export function outcomes(
   n: Node,
   m: BattleMove,
-  rules: BattleRules,
-  chances: (a: BattleUnit, d: BattleUnit) => Odds,
-): { p: number; node: Node }[] {
+  rules: BattleRules = BATTLE_RULES,
+) {
   const t = battleTarget(n.board, m.from, m.to);
   if (!t) return [{ p: 1, node: advance(n, m, rules) }];
-  const a = n.units[m.from[0]][m.from[1]]!,
-    d = n.units[t[0]][t[1]]!,
-    o = chances(a, d),
-    rights: ChessRights = { ...n.rights, enPassant: null, halfmove: 0 },
-    out: { p: number; node: Node }[] = [];
-  if (o.defeat) out.push({ p: o.defeat, node: advance(n, m, rules) });
-  if (o.fall) {
-    const board = n.board.map((row) => [...row]),
-      units = cloneUnits(n.units);
-    board[m.from[0]][m.from[1]] = null;
-    units[m.from[0]][m.from[1]] = null;
-    out.push({ p: o.fall, node: { board, units, rights } });
-  }
-  // Everyone survives: one averaged position for wound and repel together.
-  const stay = o.wound + o.repel - o.fall;
-  if (stay > 0) {
-    const units = cloneUnits(n.units);
-    units[t[0]][t[1]] = {
-      ...d,
-      hp: Math.max(1, Math.round(d.hp - (o.wound * o.woundDamage) / stay)),
-    };
-    units[m.from[0]][m.from[1]] = {
-      ...a,
-      hp: Math.max(
-        1,
-        Math.round(a.hp - ((o.repel - o.fall) * rules.repel) / stay),
-      ),
-    };
-    out.push({ p: stay, node: { board: n.board, units, rights } });
-  }
-  return out;
+  const [r, c] = m.from,
+    a = n.units[r][c]!,
+    d = n.units[t[0]][t[1]]!;
+  const groups = new Map<
+    string,
+    { attackerHp: number; defenderHp: number; count: number }
+  >();
+  for (let i = 1; i <= rules.die; i++)
+    for (let j = 1; j <= rules.die; j++) {
+      const { attackerHp, defenderHp } = strike(a, d, i, j, rules);
+      const key = attackerHp + "," + defenderHp,
+        group = groups.get(key);
+      if (group) group.count++;
+      else groups.set(key, { attackerHp, defenderHp, count: 1 });
+    }
+  return Array.from(groups.values(), ({ attackerHp, defenderHp, count }) => {
+    const p = count / rules.die ** 2;
+    if (!defenderHp) return { p, node: advance(n, m, rules) };
+    const units = cloneUnits(n.units),
+      rights = {
+        ...n.rights,
+        enPassant: null,
+        halfmove: 0,
+        fullmove: n.rights.fullmove + Number(m.side === "black"),
+      };
+    let board = n.board;
+    units[t[0]][t[1]] = { ...d, hp: defenderHp };
+    units[r][c] = attackerHp ? { ...a, hp: attackerHp } : null;
+    if (!attackerHp) {
+      board = n.board.map((row) => [...row]);
+      board[r][c] = null;
+      if (r === (m.side === "white" ? 7 : 0) && (c === 0 || c === 7))
+        rights.castling = {
+          ...rights.castling,
+          [m.side]: {
+            ...rights.castling[m.side],
+            [c === 0 ? "queen" : "king"]: false,
+          },
+        };
+    }
+    return { p, node: { board, units, rights } };
+  });
 }
-const hasKing = (board: Board, white: boolean) => {
-  const k = white ? "K" : "k";
-  for (let r = 0; r < 8; r++) if (board[r].includes(k)) return true;
-  return false;
-};
+
+const opposite = (s: Side): Side => (s === "white" ? "black" : "white");
+const hasKing = (n: Node, s: Side) =>
+  n.board.some((row) => row.includes(s === "white" ? "K" : "k"));
+const route = (m: BattleMove) => squareName(m.from) + " → " + squareName(m.to);
 
 export function searchBattle(
   input: BattleSearchInput,
@@ -197,127 +211,209 @@ export function searchBattle(
     timeout = {};
   let nodes = 0,
     completedDepth = 0;
-  const opposite = (s: Side): Side => (s === "white" ? "black" : "white");
-  const ordered = (n: Node, side: Side) =>
-    allBattleMoves(n.board, side, n.rights)
+  const root: Node = input,
+    side = input.side,
+    sparse = root.board.flat().filter(Boolean).length <= 6;
+  const ordered = (n: Node, s: Side) =>
+    allBattleMoves(n.board, s, n.rights, true)
       .map((m) => ({ m, gain: expectedGain(n, m, rules, chances) }))
-      .sort((x, y) => y.gain - x.gain);
-  function negamax(
+      .sort((a, b) => b.gain - a.gain)
+      .map((x) => x.m);
+  const legal =
+    hasKing(root, side) && hasKing(root, opposite(side))
+      ? ordered(root, side)
+      : [];
+  // The reducer clears its position counts on every HP change. Only a
+  // reversible prefix can see those counts or earlier nodes on this path.
+  const path: string[] = [];
+  function visits(n: Node, s: Side, ply: number) {
+    if (n.rights.halfmove < ply) return 0;
+    const key = positionKey(n.board, s, n.rights);
+    return (input.positions?.[key] ?? 0) + path.filter((k) => k === key).length;
+  }
+  // For each root outcome, bound the immediate danger independently of
+  // deeper positional scores. The opponent can choose a different strike
+  // after observing the HP left by this particular roll.
+  function danger(n: Node) {
+    const other = opposite(side);
+    if (!hasKing(n, side)) return { loss: 1, hp: 0 };
+    if (!hasKing(n, other)) return { loss: -1, hp: 0 };
+    if (n.rights.halfmove >= 150 || visits(n, other, 1) >= 4)
+      return { loss: 0, hp: 0 };
+    let loss = 0,
+      hp = 0;
+    for (const m of allBattleMoves(n.board, other, n.rights)) {
+      if (n.board[m.to[0]][m.to[1]]?.toLowerCase() !== "k") continue;
+      const d = n.units[m.to[0]][m.to[1]]!,
+        o = chances(n.units[m.from[0]][m.from[1]]!, d);
+      loss = Math.max(loss, o.defeat);
+      hp = Math.max(hp, o.defeat * d.hp + o.wound * o.woundDamage);
+    }
+    return { loss, hp };
+  }
+  let ensuringFallback = true;
+  function value(
     n: Node,
-    side: Side,
+    s: Side,
     depth: number,
+    ply: number,
     alpha: number,
     beta: number,
-    ply: number,
+    extend: boolean,
   ): number {
     if (
-      ++nodes % 256 === 0 &&
-      (performance.now() > deadline ||
-        (input.maxNodes !== undefined && nodes > input.maxNodes))
+      !ensuringFallback &&
+      (nodes >= (input.maxNodes ?? Infinity) || performance.now() >= deadline)
     )
       throw timeout;
-    const white = side === "white";
-    if (!hasKing(n.board, white)) return -WIN + ply;
-    if (!hasKing(n.board, !white)) return WIN - ply;
-    if (depth <= 0) {
-      // The side to move may still strike: credit its best attack.
-      let best = 0;
-      for (const m of allBattleMoves(n.board, side, n.rights))
-        if (n.board[m.to[0]][m.to[1]] || m.from[1] !== m.to[1]) {
-          const gain = expectedGain(n, m, rules, chances);
-          if (gain > best) best = gain;
-        }
-      return (white ? 1 : -1) * evaluateBattle(n.board, n.units) + best * 0.5;
-    }
-    const moves = ordered(n, side);
+    nodes++;
+    const other = opposite(s);
+    if (!hasKing(n, s)) return -WIN + ply;
+    if (!hasKing(n, other)) return WIN - ply;
+    if (n.rights.halfmove >= 150 || visits(n, s, ply) >= 4) return 0;
+    const moves = depth
+      ? ordered(n, s)
+      : allBattleMoves(n.board, s, n.rights, true);
     if (!moves.length) return 0;
     let best = -Infinity;
-    for (const { m } of moves) {
-      const outs = outcomes(n, m, rules, chances);
-      let value = 0;
-      if (outs.length === 1 && outs[0].p === 1)
-        value = -negamax(
-          outs[0].node,
-          opposite(side),
-          depth - 1,
-          -beta,
-          -alpha,
-          ply + 1,
-        );
-      else
-        // A battle's outcomes cannot share a search window, so each is
-        // searched one ply shallower to keep the tree affordable.
-        for (const o of outs)
-          value +=
-            o.p *
-            -negamax(
-              o.node,
-              opposite(side),
-              depth - 2,
-              -Infinity,
-              Infinity,
-              ply + 1,
-            );
-      if (value > best) best = value;
-      if (best > alpha) alpha = best;
+    if (!depth) {
+      const mobility =
+        moves.length -
+        allBattleMoves(n.board, other, { ...n.rights, enPassant: null }).length;
+      best =
+        (s === "white" ? 1 : -1) * evaluateBattle(n.board, n.units) +
+        2 * mobility;
+      if (!extend) return best;
+      // One optional tactical continuation at the sparse horizon.
+      alpha = Math.max(alpha, best);
+      if (alpha >= beta) return best;
+    }
+    path.push(positionKey(n.board, s, n.rights));
+    for (const m of moves) {
+      if (!depth && !m.promotion && !battleTarget(n.board, m.from, m.to))
+        continue;
+      const outs = outcomes(n, m, rules);
+      let score = 0;
+      // Only deterministic edges can inherit the parent alpha-beta window.
+      for (const { p, node } of outs)
+        score -=
+          p *
+          value(
+            node,
+            other,
+            Math.max(0, depth - 1),
+            ply + 1,
+            p === 1 ? -beta : -Infinity,
+            p === 1 ? -alpha : Infinity,
+            depth > 0 && extend,
+          );
+      best = Math.max(best, score);
+      alpha = Math.max(alpha, best);
       if (alpha >= beta) break;
     }
+    path.pop();
     return best;
   }
-  const root: Node = {
-      board: input.board,
-      units: input.units,
-      rights: input.rights,
-    },
-    rootMoves = ordered(root, input.side);
-  let ranked = rootMoves.map(({ m, gain }) => ({ move: m, score: gain }));
+  type Candidate = {
+    move: BattleMove;
+    score: number;
+    loss: number;
+    hp: number;
+    repeat: number;
+    backtrack: boolean;
+  };
+  let ranked: Candidate[] = [];
   try {
     for (let depth = 1; depth <= input.depth; depth++) {
-      const scored: typeof ranked = [];
-      // Moves that cannot come within the spread of the best need no exact
-      // score, so quiet moves are searched against that bound.
-      let floor = -Infinity;
-      for (const { move } of ranked) {
-        let score = 0;
-        const outs = outcomes(root, move, rules, chances),
-          quiet = outs.length === 1 && outs[0].p === 1;
-        for (const o of outs) {
-          score +=
-            o.p *
-            -negamax(
-              o.node,
-              opposite(input.side),
-              quiet ? depth - 1 : depth - 2,
-              -Infinity,
-              quiet ? -floor : Infinity,
+      const scored: Candidate[] = [];
+      for (const move of legal) {
+        let score = 0,
+          loss = 0,
+          hp = 0,
+          repeat = 0;
+        for (const { node, p } of outcomes(root, move, rules)) {
+          score -=
+            p *
+            value(
+              node,
+              opposite(side),
+              depth - 1,
               1,
+              -Infinity,
+              Infinity,
+              sparse && depth === 3,
             );
-          // A quiet move back into a repeated position is mildly unwelcome.
-          if (o.p === 1 && input.positions)
-            score -=
-              40 *
-              (input.positions[
-                positionKey(o.node.board, opposite(input.side), o.node.rights)
-              ] ?? 0);
+          if (input.depth > 1 && depth === 1) {
+            const risk = danger(node);
+            loss += p * risk.loss;
+            hp += p * risk.hp;
+            const [r, c] = move.from;
+            if (
+              root.board[r][c]?.toLowerCase() === "k" &&
+              node.board[r][c] === root.board[r][c]
+            )
+              hp += p * (root.units[r][c]!.hp - node.units[r][c]!.hp);
+          }
+          if (p === 1) repeat = visits(node, opposite(side), 1);
         }
-        scored.push({ move, score });
-        floor = Math.max(floor, score - (input.spreadCp ?? 0) - 1);
+        if (depth > 1) {
+          loss = ranked[scored.length].loss;
+          hp = ranked[scored.length].hp;
+        }
+        score -= KING_HP * hp;
+        const backtrack =
+          root.board[move.from[0]][move.from[1]]?.toLowerCase() === "k" &&
+          !battleTarget(root.board, move.from, move.to) &&
+          !!input.recentRoutes?.includes(
+            route({ ...move, from: move.to, to: move.from }),
+          );
+        scored.push({ move, score, loss, hp, repeat, backtrack });
+        ensuringFallback = false;
+        // An interrupted first pass can use only fully resolved actions.
+        if (depth === 1) ranked = scored;
       }
-      ranked = scored.sort((x, y) => y.score - x.score);
+      ranked = scored;
       completedDepth = depth;
     }
   } catch (e) {
     if (e !== timeout) throw e;
   }
+  ranked.sort(
+    (a, b) =>
+      a.loss - b.loss ||
+      b.score - a.score ||
+      a.repeat - b.repeat ||
+      Number(a.backtrack) - Number(b.backtrack),
+  );
+  // Keep the score window anchored to the best move (no chained ties).
+  // Route memory never changes draw counts or overrides a safer defence.
+  const best = ranked[0];
+  if (best?.backtrack && !best.move.promotion) {
+    const alternate = ranked.find(
+      (c) =>
+        !c.backtrack &&
+        root.board[c.move.from[0]][c.move.from[1]]?.toLowerCase() === "k" &&
+        c.loss === best.loss &&
+        c.hp <= best.hp &&
+        c.repeat <= best.repeat &&
+        c.score >= best.score - 20 &&
+        !battleTarget(root.board, c.move.from, c.move.to),
+    );
+    if (alternate)
+      ranked = [alternate, ...ranked.filter((c) => c !== alternate)];
+  }
   if (input.spreadCp && ranked.length > 1) {
     const pool = ranked.filter(
-      (c) => c.score >= ranked[0].score - input.spreadCp!,
+      (c) =>
+        c.loss === ranked[0].loss &&
+        c.score >= ranked[0].score - input.spreadCp!,
     );
     const pick = pool[Math.floor(random() * pool.length)];
     ranked = [pick, ...ranked.filter((c) => c !== pick)];
   }
+  const done = new Set(ranked.map((c) => c.move));
   return {
-    moves: ranked.map((c) => c.move),
+    moves: [...done, ...legal.filter((m) => !done.has(m))],
     completedDepth,
     nodes,
     elapsedMs: performance.now() - start,

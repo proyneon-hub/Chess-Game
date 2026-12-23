@@ -360,3 +360,56 @@ test("the rules engine loads only for local and computer play", async ({
   await expect(square(page, "e2")).toHaveAttribute("aria-label", /White pawn/);
   await expect.poll(() => engineLoaded).toBe(true);
 });
+
+test("a late worker reply cannot play in a restarted game at the same revision", async ({
+  page,
+}) => {
+  await page.addInitScript(() => {
+    const replies: (() => void)[] = [];
+    Object.assign(window, {
+      replies,
+      Worker: class {
+        onmessage?: (event: MessageEvent) => void;
+        terminate() {}
+        postMessage({
+          revision,
+          requestId,
+        }: {
+          revision: number;
+          requestId: number;
+        }) {
+          const callback = this.onmessage;
+          const col = replies.length ? 1 : 0;
+          replies.push(() =>
+            callback?.(
+              new MessageEvent("message", {
+                data: {
+                  revision,
+                  requestId,
+                  result: {
+                    moves: [{ from: [1, col], to: [2, col], side: "black" }],
+                  },
+                },
+              }),
+            ),
+          );
+        }
+      },
+    });
+  });
+  await page.goto("/");
+  await page.getByLabel("Difficulty").selectOption("advanced");
+  await page.getByRole("button", { name: /Play computer/ }).click();
+  await move(page, "e2", "e4");
+  const count = () =>
+    page.evaluate(() => Reflect.get(window, "replies").length);
+  await expect.poll(count).toBe(1);
+  await page.getByRole("button", { name: "New Game", exact: true }).click();
+  await page.getByRole("button", { name: "Discard game" }).click();
+  await move(page, "d2", "d4");
+  await expect.poll(count).toBe(2);
+  await page.evaluate(() => Reflect.get(window, "replies")[0]());
+  await page.evaluate(() => Reflect.get(window, "replies")[1]());
+  await expect(square(page, "b6")).toHaveAttribute("aria-label", /Black pawn/);
+  await expect(square(page, "a7")).toHaveAttribute("aria-label", /Black pawn/);
+});

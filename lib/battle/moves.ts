@@ -63,11 +63,12 @@ export const battleTarget = (
     : board[from[0]][from[1]]?.toLowerCase() === "p" && from[1] !== to[1]
       ? [from[0], to[1]]
       : null;
-/** Every move for a side. Pawns reaching the last rank promote to a queen. */
+/** Every move for a side. Default to queen unless the caller needs every promotion. */
 export function allBattleMoves(
   board: Board,
   side: Side,
   rights: ChessRights,
+  allPromotions = false,
 ): BattleMove[] {
   const out: BattleMove[] = [],
     white = side === "white";
@@ -76,11 +77,13 @@ export function allBattleMoves(
       const p = board[r][c];
       if (!p || isWhite(p) !== white) continue;
       for (const to of battleMoves(board, r, c, white, rights))
-        out.push(
-          p.toLowerCase() === "p" && (to[0] === 0 || to[0] === 7)
-            ? { from: [r, c], to, side, promotion: "q" }
-            : { from: [r, c], to, side },
-        );
+        if (p.toLowerCase() === "p" && (to[0] === 0 || to[0] === 7)) {
+          const choices: PromotionKind[] = allPromotions
+            ? ["q", "r", "b", "n"]
+            : ["q"];
+          for (const promotion of choices)
+            out.push({ from: [r, c], to, side, promotion });
+        } else out.push({ from: [r, c], to, side });
     }
   return out;
 }
