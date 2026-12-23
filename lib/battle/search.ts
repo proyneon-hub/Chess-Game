@@ -20,7 +20,6 @@ import {
 } from "./stats";
 
 export type BattleSearchInput = {
-  rules: "battle";
   board: Board;
   rights: ChessRights;
   side: Side;

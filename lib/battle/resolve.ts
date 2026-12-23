@@ -99,7 +99,7 @@ export function submitBattleMove(
     move = { from, to, side: action.side, ...(promotion ? { promotion } : {}) };
   const s = structuredClone(state),
     battle = s.battle;
-  const rng: Draw = deps.draw ?? ((stream) => draw(battle.rngState, stream));
+  const rng = deps.draw ?? (() => draw(battle.rngState));
   const roll = () => 1 + Math.min(rules.die - 1, Math.floor(rng() * rules.die));
   const next: Side = white ? "black" : "white";
   const id = s.pieceIds[from[0]][from[1]]!,

@@ -344,7 +344,6 @@ describe("battle state outside the reducer", () => {
 describe("battle search", () => {
   const search = (s: ReturnType<typeof fixture>, depth = 2) =>
     searchBattle({
-      rules: "battle",
       board: s.board,
       rights: s.rights,
       side: s.sideToMove,

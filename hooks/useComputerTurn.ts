@@ -130,7 +130,6 @@ export function useComputerTurn(
                 text.match(/Black king ([a-h][1-8] → [a-h][1-8])/i)?.slice(1) ??
                 [],
             ),
-          rules: "battle",
           units: engine.unitGrid(game),
           battle: engine.rulesFor(game).battle,
         },

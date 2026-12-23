@@ -31,7 +31,6 @@ for (const [file, previous] of [
     rights: s.rights,
     units: unitGrid(s),
     positions: s.positions,
-    rules: "battle" as const,
     recentRoutes: previous ? [previous] : [],
   };
   searchBattle(input);

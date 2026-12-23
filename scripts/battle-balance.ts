@@ -81,7 +81,6 @@ function play(seed: number, players: Record<Side, string>) {
       l = level(name);
     const choice = searchBattle(
       {
-        rules: "battle",
         board: s.board,
         rights: s.rights,
         side: s.sideToMove,

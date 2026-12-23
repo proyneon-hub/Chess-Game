@@ -215,7 +215,6 @@ it("lets Normal choose the only unexposed retreat on the preceding turn", () => 
   );
   const baseline = structuredClone(state);
   const search = searchBattle({
-    rules: "battle",
     board: state.board,
     rights: state.rights,
     side: state.sideToMove,

@@ -8,7 +8,6 @@ import { movesFor, submitMove } from "@/lib/game";
 import { boardFixture, KINGS, rolls, unitAt } from "../fixtures";
 
 const inputFor = (s: ReturnType<typeof boardFixture>) => ({
-  rules: "battle" as const,
   board: s.board,
   units: unitGrid(s),
   side: s.sideToMove,

@@ -39,7 +39,6 @@ function play(name: string, seed: number, mode: string, swap: boolean) {
       (mode === "duel" && side === (swap ? "white" : "black"));
     const ai = rng[Number((side === "black") !== swap)];
     const input = {
-      rules: "battle" as const,
       board: s.board,
       side,
       rights: s.rights,
