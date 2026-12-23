@@ -13,6 +13,7 @@ import type { PublicGame } from "@/lib/game/publicState";
 import { useLocalGame } from "@/hooks/useLocalGame";
 import { useOnlineMatch } from "@/hooks/useOnlineMatch";
 import { useComputerTurn } from "@/hooks/useComputerTurn";
+import { Court } from "./chess/Court";
 import { Board } from "@/components/chess/Board";
 import { Promotion } from "@/components/chess/Promotion";
 import { GameHistory } from "@/components/chess/GameHistory";
@@ -25,6 +26,7 @@ import { battleMoves, battleTarget } from "@/lib/battle/moves";
 const button =
   "rounded border border-stone-600 px-4 py-2 text-sm text-stone-200 hover:bg-stone-900 disabled:opacity-40";
 export default function ChessBoard() {
+  const [pilot, setPilot] = useState(false);
   const [kind, setKind] = useState<GameKind | null>(null),
     [difficulty, setDifficulty] = useState<Difficulty>("normal"),
     [selected, setSelected] = useState<Square | null>(null),
@@ -55,6 +57,7 @@ export default function ChessBoard() {
       local.submit,
       setMessage,
     );
+  const court = kind === "computer" ? local.game?.court : undefined;
   const myTurn =
     !!visible &&
     !!side &&
@@ -91,6 +94,7 @@ export default function ChessBoard() {
     if (readLocalSave())
       void restoreSaved().then((saved) => {
         if (!saved) return;
+        setPilot(!!saved.game.court);
         setDifficulty(saved.difficulty);
         setKind(saved.mode);
         setMessage("Your game has been restored.");
@@ -124,19 +128,33 @@ export default function ChessBoard() {
     setNotice("");
     // Switch modes only once the fresh game exists, so the previous game is
     // never shown (or saved) under the new mode.
-    void local.reset().then(() => {
+    void local.reset(mode === "computer" && pilot).then(() => {
       setKind(mode);
       setMessage("White to move.");
     });
   };
   const send = (intent: Intention | { type: "claim-draw" }) => {
-    if (!myTurn || !side) return;
+    if (!myTurn || !side || court?.pending) return;
+    if (
+      court?.white.rest &&
+      "from" in intent &&
+      local.game!.pieceIds[intent.from[0]][intent.from[1]] ===
+        court.white.rest.id &&
+      !window.confirm(
+        "Break the knight’s leave? This cancels healing and costs 1 trust.",
+      )
+    )
+      return;
     setNotice("");
     setSelected(null);
     setPreview(null);
     setPromotion(null);
     if (kind === "online") void online.send(intent);
-    else setMessage(local.submit({ ...intent, side }).message);
+    else
+      setMessage(
+        local.submit({ ...intent, side, revision: local.game!.revision })
+          .message,
+      );
   };
   const feedback = useFeedback(visible);
   const focusSquare = (sq: Square) =>
@@ -165,7 +183,7 @@ export default function ChessBoard() {
   const square = (sq: Square) => {
     if (!myTurn || promotion) return;
     setPreview(null);
-    if (selected && moves.some((m) => sameSquare(m, sq))) {
+    if (!court?.pending && selected && moves.some((m) => sameSquare(m, sq))) {
       const intent = { from: selected, to: sq };
       if (battleTarget(visible.board, selected, sq)) setPreview(intent);
       else commit(intent);
@@ -182,6 +200,7 @@ export default function ChessBoard() {
   });
   const onSquare = useCallback((sq: Square) => latestSquare.current(sq), []);
   const chooseOpponent = () => {
+    setPilot(false);
     clearLocalGame();
     leave();
     clearUrl();
@@ -235,6 +254,15 @@ export default function ChessBoard() {
                 <option value="normal">Normal</option>
                 <option value="advanced">Advanced</option>
               </select>
+            </label>
+            <label className="flex cursor-pointer items-center gap-3 px-4 py-3 text-sm text-stone-200">
+              <input
+                type="checkbox"
+                className="h-5 w-5 accent-amber-300"
+                checked={pilot}
+                onChange={(e) => setPilot(e.target.checked)}
+              />
+              Court Decisions (pilot)
             </label>
           </div>
           <button
@@ -334,6 +362,16 @@ export default function ChessBoard() {
               ? "Game Over"
               : `${visible.sideToMove === "white" ? "White" : "Black"} to Move`}
           </div>
+          {court && local.game && local.engine && (
+            <Court
+              engine={local.engine}
+              game={local.game}
+              choose={(a) => {
+                setMessage(local.submit(a).message);
+                focusSquare(selected ?? [6, 4]);
+              }}
+            />
+          )}
           <BattlePanel
             game={visible}
             inspecting={!!preview || !!promotion}
@@ -408,7 +446,7 @@ export default function ChessBoard() {
           {(visible.drawClaims.threefold || visible.drawClaims.fiftyMove) &&
             visible.status === "active" && (
               <button
-                disabled={!myTurn}
+                disabled={!myTurn || !!court?.pending || !!promotion}
                 className={button}
                 onClick={() => send({ type: "claim-draw" })}
               >
@@ -425,7 +463,7 @@ export default function ChessBoard() {
             </button>
             <button
               className={button + " flex-1"}
-              disabled={kind !== "local" || !local.canUndo}
+              disabled={(kind !== "local" && !court) || !local.canUndo}
               onClick={() => {
                 setMessage(local.undo());
                 setSelected(null);

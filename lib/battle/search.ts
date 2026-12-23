@@ -49,6 +49,7 @@ function oddsCache(rules: BattleRules) {
   const seen = new Map<number, Odds>();
   return (a: BattleUnit, d: BattleUnit): Odds => {
     const key =
+      (d.guarded ? 10000000 : 0) +
       a.attack * 100000 +
       d.defence * 1000 +
       d.hp * 10 +
@@ -145,6 +146,49 @@ function advance(n: Node, m: BattleMove, rules: BattleRules): Node {
 // For a fixed move the surviving HP pair determines the entire next state.
 // Overkill rolls coalesce, but distinct wounds and repels never do.
 export function outcomes(
+  n: Node,
+  m: BattleMove,
+  rules: BattleRules = BATTLE_RULES,
+) {
+  const results = rawOutcomes(n, m, rules);
+  const actor = n.units[m.from[0]][m.from[1]]!;
+  if (
+    !n.units.some((row) =>
+      row.some((u) => u?.guarded || u?.marching || u?.reinforced),
+    )
+  )
+    return results;
+  for (const { node } of results) {
+    node.units = node.units.map((row, r) =>
+      row.map((u, c) => {
+        if (!u) return null;
+        // Our own protection lasts through the reply.
+        if (
+          (u.guarded || u.reinforced) &&
+          isWhite(node.board[r][c]!) === (m.side === "white")
+        )
+          return u;
+        const { guarded, reinforced, marching, ...base } = u;
+        if (reinforced) base.defence--;
+        if (marching) base.attack--;
+        return base;
+      }),
+    );
+    if (
+      actor.marching &&
+      battleTarget(n.board, m.from, m.to) &&
+      hasKing(node, m.side) &&
+      hasKing(node, opposite(m.side))
+    ) {
+      const [r, c] = node.board[m.from[0]][m.from[1]] ? m.from : m.to;
+      const unit = node.units[r][c];
+      if (unit && isWhite(node.board[r][c]!) === (m.side === "white"))
+        unit.hp = Math.max(1, unit.hp - 1);
+    }
+  }
+  return results;
+}
+function rawOutcomes(
   n: Node,
   m: BattleMove,
   rules: BattleRules = BATTLE_RULES,

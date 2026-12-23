@@ -1,3 +1,4 @@
+import { choose, newCourt } from "./battle/court";
 import { INITIAL_BOARD, freshRights } from "@/lib/chess";
 import { positionKey } from "@/lib/chessRules";
 import {
@@ -66,7 +67,7 @@ export const createGameState = (
 };
 /** Every move the side to move may submit. */
 export const movesFor = (s: GameState) =>
-  allBattleMoves(s.board, s.sideToMove, s.rights);
+  s.court?.pending ? [] : allBattleMoves(s.board, s.sideToMove, s.rights);
 const reject = (state: GameState, message: string): MoveResult => ({
   state,
   requestAccepted: false,
@@ -116,6 +117,70 @@ export function submitMove(
   } catch {
     return reject(state, "This game uses an unsupported rules configuration.");
   }
-  if ("type" in action) return claimDraw(state, action.type);
-  return submitBattleMove(state, action, deps);
+  if (
+    state.court &&
+    (state.court.version !== 1 || action.revision !== state.revision)
+  )
+    return reject(state, "Stale court revision.");
+  if (state.court?.pending && !("type" in action && action.type === "court"))
+    return reject(state, "Resolve the court decision first.");
+  const result =
+    "type" in action
+      ? action.type === "court"
+        ? (choose(state, action) ??
+          reject(state, "Unavailable court decision."))
+        : claimDraw(state, action.type)
+      : submitBattleMove(state, action, deps);
+  const s = result.state;
+  if (result.requestAccepted && s.court) {
+    const b =
+      result.turnConsumed && s.battle.last?.ply === s.ply
+        ? s.battle.last
+        : null;
+    s.court.journal.push({
+      action: structuredClone(action),
+      dice: b ? [b.attackRoll, b.defenceRoll] : [],
+      gameplay: s.battle.rngState.gameplay,
+      effects: s.events.slice(state.events.length).map((e) => e.message),
+      ...(s.court.pending ? { pending: s.court.pending.id } : {}),
+    });
+  }
+  return result;
+}
+export function createCourtGame(seed?: number) {
+  const s = createGameState(seed);
+  s.court = newCourt(s);
+  return s;
+}
+export function replayCourt(
+  start: GameState,
+  entries: NonNullable<GameState["court"]>["journal"],
+) {
+  let s = structuredClone(start);
+  for (const entry of entries) {
+    // Undo leaves a revision gap on the retained timeline.
+    if (entry.action.revision! > s.revision)
+      s.revision = entry.action.revision!;
+    const die = rulesFor(s).battle.die;
+    if (
+      !s.court ||
+      !entry.dice.every(
+        (face) => Number.isInteger(face) && face >= 1 && face <= die,
+      )
+    )
+      throw Error("Invalid court dice");
+    let i = 0;
+    const result = submitMove(s, entry.action, {
+      draw: () => (entry.dice[i++] - 0.5) / die,
+    });
+    s = result.state;
+    if (!result.requestAccepted || i !== entry.dice.length)
+      throw Error("Invalid court replay");
+    s.battle.rngState.gameplay = entry.gameplay;
+    const actual = s.court!.journal.at(-1)!;
+    actual.gameplay = entry.gameplay;
+    if (JSON.stringify(actual) !== JSON.stringify(entry))
+      throw Error("Court replay diverged");
+  }
+  return s;
 }

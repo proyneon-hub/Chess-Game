@@ -17,7 +17,10 @@ export const undoTurn = (
   h: LocalHistory,
   current: GameState,
 ): { game: GameState; history: LocalHistory; message: string } => {
-  const game = h.completed.at(-1);
+  const prior = h.completed.at(-1);
+  const game = prior?.court
+    ? { ...prior, revision: current.revision + 1 }
+    : prior;
   return game
     ? {
         game,

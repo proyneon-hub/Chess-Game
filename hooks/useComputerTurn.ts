@@ -1,7 +1,12 @@
 "use client";
 import { useLayoutEffect, useRef, useState } from "react";
 import { type Difficulty } from "@/lib/game";
-import type { GameState, MoveAttempt, MoveResult } from "@/lib/game/types";
+import type {
+  Action,
+  GameState,
+  MoveAttempt,
+  MoveResult,
+} from "@/lib/game/types";
 import type { LocalEngine } from "@/hooks/useLocalGame";
 import { DIFFICULTY } from "@/lib/ai/difficulty";
 // A rejected search result leaves the game unchanged, so the turn effect would
@@ -21,7 +26,7 @@ export function useComputerTurn(
   engine: LocalEngine | null,
   enabled: boolean,
   difficulty: Difficulty,
-  submit: (a: MoveAttempt) => MoveResult,
+  submit: (a: Action) => MoveResult,
   onMessage: (m: string) => void,
 ) {
   const thinking =
@@ -46,10 +51,21 @@ export function useComputerTurn(
       requestId = ++sequence.current;
     let delay: ReturnType<typeof setTimeout> | undefined;
     const level = DIFFICULTY[difficulty];
+    if (game.court?.pending) {
+      const timer = setTimeout(
+        () => onMessage(submit(engine.computerDecision(game)).message),
+        250,
+      );
+      return () => clearTimeout(timer);
+    }
     const fallback = engine.movesFor(game)[0];
     const apply = (move: MoveAttempt | undefined) => {
       if (cancelled || settled || !move) return;
-      const result = submitWithFallback(submit, move, fallback);
+      const result = submitWithFallback(
+        (m) => submit(game.court ? { ...m, revision } : m),
+        move,
+        fallback,
+      );
       settled = result.requestAccepted;
       onMessage(result.message);
     };

@@ -69,6 +69,14 @@ export function AttackPreview({
           {o.fall ? "" : " and stay"}
         </p>
       </div>
+      {d.guarded && <p>Guard included · −1 damage per hit (minimum 1).</p>}
+      {d.reinforced && <p>Volunteers included · +1 defence.</p>}
+      {a.marching && (
+        <p>
+          Forced march included · +1 attack. Costs 1 trust and 1 HP if alive
+          (minimum 1).
+        </p>
+      )}
       {o.fall > 0 && (
         <p className="mt-2 font-bold text-red-300">
           ⚠ Repel kills the attacker.

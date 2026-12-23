@@ -1,3 +1,4 @@
+import { eligibleKind } from "../battle/court";
 import { validSquare } from "@/lib/chess";
 import {
   RULESET_VERSION,
@@ -81,6 +82,79 @@ export function validateState(value: unknown): asserts value is GameState {
   const ids = checkBoard(s);
   checkRightsAndHistory(s);
   checkBattle(s, ids);
+  if (s.court !== undefined) {
+    const c = s.court;
+    if (
+      !record(c) ||
+      c.version !== 1 ||
+      !Array.isArray(c.journal) ||
+      !c.journal.every(
+        (e) =>
+          record(e) &&
+          record(e.action) &&
+          integer(e.action.revision) &&
+          integer(e.gameplay, 0, 0xffffffff) &&
+          Array.isArray(e.dice) &&
+          [0, 2].includes(e.dice.length) &&
+          e.dice.every((face) =>
+            integer(face, 1, configFor(s.configVersion)!.battle.die),
+          ) &&
+          Array.isArray(e.effects) &&
+          e.effects.every((text) => typeof text === "string"),
+      ) ||
+      !record(c.deeds)
+    )
+      fail();
+    for (const id of ids) {
+      const d = c.deeds[id];
+      if (
+        !record(d) ||
+        ![d.survived, d.promised, d.honored].every((n) => integer(n)) ||
+        !Array.isArray(d.titles) ||
+        !d.titles.every((t) => typeof t === "string") ||
+        !Array.isArray(d.defeated) ||
+        !d.defeated.every(
+          (p) => typeof p === "string" && /^[kqrbnp]$/i.test(p),
+        ) ||
+        (d.former !== undefined && !["p", "P"].includes(d.former)) ||
+        (d.supported !== undefined && !integer(d.supported))
+      )
+        fail();
+    }
+    for (const team of [c.white, c.black]) {
+      if (
+        !record(team) ||
+        !integer(team.trust, -2, 2) ||
+        !integer(team.actions) ||
+        !integer(team.last, 0, team.actions) ||
+        !integer(team.choices, 0, 5) ||
+        !["waiting", "queued", "done"].includes(team.crown) ||
+        typeof team.broken !== "boolean"
+      )
+        fail();
+      if (
+        s.status === "active" &&
+        ([team.march, team.guard, team.volunteer].some(
+          (id) => id !== "" && !ids.has(id),
+        ) ||
+          (team.rest !== null &&
+            (!team.rest ||
+              !ids.has(team.rest.id) ||
+              !integer(team.rest.left, 1, 2))))
+      )
+        fail();
+    }
+    if (
+      c.pending !== undefined &&
+      (!c.pending ||
+        s.status !== "active" ||
+        !["knight", "crown", "protection"].includes(c.pending.kind) ||
+        c.pending.id !==
+          [s.sideToMove, c[s.sideToMove].actions, c.pending.kind].join("/") ||
+        eligibleKind(s) !== c.pending.kind)
+    )
+      fail();
+  }
 }
 /** A validated private copy of a stored game. */
 export function loadState(value: unknown): GameState {

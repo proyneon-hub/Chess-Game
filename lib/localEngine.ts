@@ -7,7 +7,19 @@ import { loadState, record } from "@/lib/game/validation";
 
 export { recordTurn, undoTurn } from "@/lib/game/undo";
 export { publicState } from "@/lib/game/publicState";
-export { createGameState, movesFor, submitMove } from "@/lib/game";
+export {
+  computerDecision,
+  decision,
+  options,
+  optionId,
+  roster,
+} from "./battle/court";
+export {
+  createCourtGame,
+  createGameState,
+  movesFor,
+  submitMove,
+} from "@/lib/game";
 export { unitGrid } from "@/lib/battle/resolve";
 export { rulesFor } from "@/lib/battle/config";
 
@@ -27,13 +39,21 @@ export function loadLocalGame(): LocalSave | null {
       !Array.isArray(v.history.completed)
     )
       throw Error("Invalid save.");
+    const states = [v.game, v.history.start, ...v.history.completed].map(
+      loadState,
+    );
+    if (
+      states.some((s) => s.court) &&
+      (v.mode !== "computer" || states.some((s) => !s.court))
+    )
+      throw Error("Invalid court mode");
     return {
       mode: v.mode,
       difficulty: v.difficulty,
-      game: loadState(v.game),
+      game: states[0],
       history: {
-        start: loadState(v.history.start),
-        completed: v.history.completed.map(loadState),
+        start: states[1],
+        completed: states.slice(2),
       },
     };
   } catch {

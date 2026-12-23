@@ -185,3 +185,59 @@ moved to depth 3 and Advanced to depth 5.
 - **Black won more often in the Advanced v. Normal pairing** (55 games to
   White's 30 over 100 colour-swapped games), although Normal mirror games
   are even. The cause was not investigated.
+
+## Court Decisions pilot (version 1)
+
+Check **Court Decisions** before **Play computer**. Both sides get a court.
+The switch starts off and resets on Choose opponent. Local two-player and
+online games have no court. The optional `court.version` extends a computer
+save without changing the schema or stat table of an existing game.
+
+Each side counts its own completed moves, including repelled attacks. A court
+can convene only after a wound or loss. Late rules take precedence as soon
+as that side has seven or fewer living pieces or has completed 26 actions.
+Late prompts require five actions since the last prompt. Otherwise actions
+11–25 require four, and actions 4–10 allow one opening prompt. There is no
+initial cooldown in a sparse late position. A queued crown request takes
+priority over a wounded knight, then a dispute. Ties use board order.
+An active leave promise suppresses other prompts. At most four ordinary
+decisions are offered. A confirmed early recall counts as a follow-up,
+which can use the fifth slot. Honoring leave or losing the knight resolves
+automatically. Trust stays between −2 and +2.
+
+- A knight with a victory and 1 HP can rest once. Two friendly actions
+  without using it restore 1 HP and earn 1 trust. Being attacked is safe
+  for the promise. Death closes it without penalty. Moving it early costs
+  1 trust. The warning never takes away a legal move.
+- Protection compares the most and least experienced wounded non-kings
+  who could survive a guarded hit. Experience uses battles survived, then
+  victories. A guard subtracts 1 after the minimum damage rule, down to 1.
+  With minimum damage 3, a piece on 1 or 2 HP cannot benefit. Protection
+  is remembered even if the guard expires unused.
+- A surviving king at a quarter health or less with allies queues one
+  request. A previously protected living ally can volunteer for 1 trust,
+  giving the king +1 defence. Both defensive effects end by the start of
+  the owner's next turn. A forced march gives a chosen ally on at least
+  2 HP +1 attack for this turn. Only attacking costs 1 trust and, if the
+  ally survives, 1 HP down to 1. Victory ends processing immediately.
+
+The computer grants leave if another move exists, favors the veteran,
+asks for volunteers when possible, and otherwise orders the first eligible
+march with a legal attack or holds. Its ordinary search uses the same
+modified units as the preview. Court decisions use no dice. The search
+does not forecast future court decisions.
+
+### Saves, undo and replay
+
+`submitMove` checks the acting side and pilot revision. While a choice is
+pending only its encounter and an available option can resolve it. A
+choice advances revision alone. Undo restores the start of the human
+turn including any pending decision, also removing the computer reply
+if present. The restored revision advances to reject stale input. The
+usual browser storage limits and 20-ply history cap apply.
+
+For a seeded fixture use `replayCourt(createCourtGame(seed), end.court!.journal)`.
+For custom boards pass the starting state and the journal suffix since that
+state. Replay uses recorded actions, target IDs, dice and gameplay stream
+positions. It checks reactions and pending IDs as it reconstructs deeds,
+effects and pacing. See `tests/unit/court.test.ts` for examples.

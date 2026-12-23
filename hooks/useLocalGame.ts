@@ -30,10 +30,14 @@ export function useLocalGame() {
     history.current = saved;
     setGame(next);
   };
-  const reset = useCallback(async () => {
-    const next = (await load()).createGameState();
-    set(next, { start: next, completed: [] });
-  }, [load]);
+  const reset = useCallback(
+    async (court = false) => {
+      const engine = await load();
+      const next = court ? engine.createCourtGame() : engine.createGameState();
+      set(next, { start: next, completed: [] });
+    },
+    [load],
+  );
   /** Restores a validated saved game, if one exists. */
   const restoreSaved = useCallback(async (): Promise<LocalSave | null> => {
     const saved = (await load()).loadLocalGame();
@@ -51,10 +55,13 @@ export function useLocalGame() {
     return result;
   }, []);
   const undo = useCallback(() => {
-    const restored = engine.current!.undoTurn(
-      history.current!,
-      current.current!,
-    );
+    let restored = engine.current!.undoTurn(history.current!, current.current!);
+    if (
+      restored.game.court &&
+      restored.game.sideToMove === "black" &&
+      restored.history.completed.length
+    )
+      restored = engine.current!.undoTurn(restored.history, restored.game);
     set(restored.game, restored.history);
     return restored.message;
   }, []);
@@ -62,7 +69,7 @@ export function useLocalGame() {
   const save = useCallback(
     (mode: LocalSave["mode"], difficulty: Difficulty) => {
       if (!current.current || !history.current) return;
-      if (!current.current.revision) clearLocalGame();
+      if (!current.current.revision && !current.current.court) clearLocalGame();
       else
         saveLocalGame({
           mode,

@@ -10,6 +10,7 @@ import {
   squareName,
   validSquare,
 } from "@/lib/chess";
+import { effectiveUnit, progress } from "./court";
 import { nextRights, positionKey } from "@/lib/chessRules";
 import { event, finish } from "@/lib/game/core";
 import type {
@@ -58,9 +59,7 @@ export const unitGrid = (s: GameState): UnitGrid =>
   s.pieceIds.map((row) =>
     row.map((id) => {
       const u = id ? s.battle.units[id] : null;
-      return u
-        ? { hp: u.hp, maxHp: u.maxHp, attack: u.attack, defence: u.defence }
-        : null;
+      return u && id ? effectiveUnit(s, id) : null;
     }),
   );
 const lower = (p: string) => pieceName(p).toLowerCase();
@@ -88,7 +87,10 @@ export function submitBattleMove(
     return reject(state, "That move is not available.");
   const promotes =
     piece.toLowerCase() === "p" && (action.to[0] === 0 || action.to[0] === 7);
-  if (action.promotion && !promotes)
+  if (
+    (state.court && promotes && !action.promotion) ||
+    (action.promotion && !promotes)
+  )
     return reject(state, "Promotion is not available here.");
   const rules = deps.rules ?? rulesFor(state).battle;
   const from: [number, number] = [...action.from],
@@ -111,8 +113,8 @@ export function submitBattleMove(
       attackRoll = roll(),
       defenceRoll = roll(),
       r = strike(
-        battle.units[id],
-        battle.units[targetId],
+        effectiveUnit(state, id),
+        effectiveUnit(state, targetId),
         attackRoll,
         defenceRoll,
         rules,
@@ -239,6 +241,7 @@ export function submitBattleMove(
     message,
   });
   s.sideToMove = next;
+  if (s.court) progress(state, s, move);
   const outcome: ActionOutcome = {
     requestAccepted: true,
     turnConsumed: true,

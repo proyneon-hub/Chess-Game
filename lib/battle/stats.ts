@@ -1,6 +1,9 @@
 // Battle Chess numbers and dice maths. Pure and free of engine imports, so
 // the browser can show odds for an online game without loading the reducer.
 export type BattleUnit = {
+  guarded?: boolean;
+  reinforced?: boolean;
+  marching?: boolean;
   hp: number;
   maxHp: number;
   attack: number;
@@ -88,7 +91,8 @@ export function strike(
       outcome: (attackerHp > 0 ? "repelled" : "fell") as BattleOutcome,
     };
   }
-  const damage = Math.max(rules.minDamage ?? 1, attackTotal - defenceTotal),
+  const ordinary = Math.max(rules.minDamage ?? 1, attackTotal - defenceTotal),
+    damage = defender.guarded ? Math.max(1, ordinary - 1) : ordinary,
     defenderHp = Math.max(0, defender.hp - damage);
   return {
     attackTotal,

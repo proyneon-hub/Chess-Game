@@ -11,7 +11,9 @@ import type { RngState } from "@/lib/game/rng";
 export type { Side, PromotionKind } from "@/lib/chess";
 export type Intention = { from: Square; to: Square; promotion?: PromotionKind };
 export type MoveAttempt = Intention & { side: Side };
-export type Action = MoveAttempt | { side: Side; type: "claim-draw" };
+export type Action =
+  | ((MoveAttempt | { side: Side; type: "claim-draw" }) & { revision?: number })
+  | import("../battle/court").Decision;
 export type PublicEvent = {
   seq: number;
   ply: number;
@@ -66,6 +68,7 @@ export type BattleState = {
   count: number;
 };
 export type GameState = {
+  court?: import("../battle/court").Court;
   schemaVersion: 7;
   rulesetVersion: "battle-v1";
   configVersion: string;
