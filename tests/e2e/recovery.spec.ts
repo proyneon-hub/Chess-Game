@@ -132,6 +132,7 @@ test("both players see the same battle, dice and HP online", async ({
     /Black rook, legal destination, 7 of 7 HP, attack 6, defence 3, 3% to defeat/,
   );
   await page.locator('[data-square="d6"]').click();
+  await page.getByRole("button", { name: "Attack d6" }).click();
   for (const client of [page, guest]) {
     const panel = client.getByRole("region", { name: "Battle" });
     await expect(panel).toContainText("White knight attacks Black rook on d6");

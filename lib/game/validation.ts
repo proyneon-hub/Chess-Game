@@ -4,7 +4,7 @@ import {
   SCHEMA_VERSION,
   configFor,
 } from "@/lib/battle/config";
-import type { GameState, Intention } from "@/lib/game/types";
+import type { BattleRecord, GameState, Intention } from "@/lib/game/types";
 export const UUID =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 export type ActionRequest = (Intention | { type: "claim-draw" }) & {
@@ -223,26 +223,38 @@ function checkBattle(s: GameState, ids: Set<string>) {
     })
   )
     fail();
-  const l = b.last;
+  if (b.last !== null) validateBattle(b.last);
+  for (const m of s.moves) {
+    if (m.combat === undefined) continue;
+    if (
+      !record(m.combat) ||
+      m.combat.ply !== m.number ||
+      !integer(m.combat.attackerBefore, 1, 999) ||
+      !integer(m.combat.defenderBefore, 1, 999)
+    )
+      fail();
+    validateBattle(m.combat);
+  }
+}
+function validateBattle(l: BattleRecord) {
   if (
-    l !== null &&
-    (!record(l) ||
-      !validSquare(l.from) ||
-      !validSquare(l.target) ||
-      ![l.attacker, l.defender].every(
-        (p) => typeof p === "string" && /^[kqrbnpKQRBNP]$/.test(p),
-      ) ||
-      ![
-        l.ply,
-        l.attackRoll,
-        l.defenceRoll,
-        l.attackTotal,
-        l.defenceTotal,
-        l.damage,
-        l.attackerHp,
-        l.defenderHp,
-      ].every((n) => integer(n, 0, 999)) ||
-      !["defeated", "wounded", "repelled", "fell"].includes(l.outcome))
+    !record(l) ||
+    !validSquare(l.from) ||
+    !validSquare(l.target) ||
+    ![l.attacker, l.defender].every(
+      (p) => typeof p === "string" && /^[kqrbnpKQRBNP]$/.test(p),
+    ) ||
+    ![
+      l.ply,
+      l.attackRoll,
+      l.defenceRoll,
+      l.attackTotal,
+      l.defenceTotal,
+      l.damage,
+      l.attackerHp,
+      l.defenderHp,
+    ].every((n) => integer(n, 0, 999)) ||
+    !["defeated", "wounded", "repelled", "fell"].includes(l.outcome)
   )
     fail();
 }

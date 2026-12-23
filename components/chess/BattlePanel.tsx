@@ -1,11 +1,12 @@
 "use client";
+import { CombatDetails } from "./Combat";
 import { type Square, pieceName, squareName } from "@/lib/chess";
 import type { PublicGame } from "@/lib/game/publicState";
 import { battleTarget } from "@/lib/battle/moves";
 import { type BattleUnit, odds } from "@/lib/battle/stats";
 
 const percent = (n: number) => `${Math.round(100 * n)}%`;
-const DICE = ["⚀", "⚁", "⚂", "⚃", "⚄", "⚅"];
+
 const OUTCOME = {
   defeated: "Defender defeated",
   wounded: "Defender wounded",
@@ -48,10 +49,12 @@ function Bar({ unit, name }: { unit: BattleUnit | null; name: string }) {
 /** Battle Chess side panel: king health, the selected piece, and the dice. */
 export function BattlePanel({
   game,
+  inspecting,
   selected,
   moves,
 }: {
   game: PublicGame;
+  inspecting: boolean;
   selected: Square | null;
   moves: Square[];
 }) {
@@ -93,24 +96,6 @@ export function BattlePanel({
             {pieceName(b.attacker)} attacks {pieceName(b.defender)} on{" "}
             {squareName(b.target)}
           </h2>
-          <div className="mt-1 grid grid-cols-2 gap-3">
-            {(
-              [
-                ["Attack", b.attackRoll, b.attackTotal],
-                ["Defence", b.defenceRoll, b.defenceTotal],
-              ] as const
-            ).map(([name, roll, total]) => (
-              <p key={name} className="flex items-center gap-2">
-                <span aria-hidden="true" className="text-3xl leading-none">
-                  {DICE[roll - 1]}
-                </span>
-                <span>
-                  {name}: rolled {roll} + {total - roll} ={" "}
-                  <strong>{total}</strong>
-                </span>
-              </p>
-            ))}
-          </div>
           <p className="mt-1 font-medium">
             {OUTCOME[b.outcome]}
             {b.damage
@@ -119,6 +104,15 @@ export function BattlePanel({
                 ? `: attacker has ${b.attackerHp} HP left.`
                 : "."}
           </p>
+          {game.terminal?.reason === "king-defeated" && (
+            <strong className="text-amber-200">Victory · {game.result}</strong>
+          )}
+          {b.ply === game.moves.length &&
+            game.terminal &&
+            game.terminal.reason !== "king-defeated" && (
+              <strong>{game.result}</strong>
+            )}
+          <CombatDetails key={b.ply} game={game} b={b} />
         </div>
       )}
       {piece && unit ? (
@@ -146,9 +140,13 @@ export function BattlePanel({
           )}
         </div>
       ) : (
-        <p className="text-stone-400">
-          Select a piece to see its strength and its chances.
-        </p>
+        !inspecting &&
+        !b &&
+        game.status === "active" && (
+          <p className="text-stone-400">
+            Select a piece, then an enemy to preview an attack.
+          </p>
+        )
       )}
     </section>
   );

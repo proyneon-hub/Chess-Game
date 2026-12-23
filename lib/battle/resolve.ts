@@ -224,6 +224,17 @@ export function submitBattleMove(
   }
   s.moves.push({
     number: s.ply,
+    // A knockout can overkill. Final HP and damage cannot recover starting HP.
+    ...(record && target
+      ? {
+          combat: {
+            ...record,
+            attackerBefore: state.battle.units[id].hp,
+            defenderBefore:
+              state.battle.units[state.pieceIds[target[0]][target[1]]!].hp,
+          },
+        }
+      : {}),
     text: `${s.ply}. ${text}`,
     message,
   });

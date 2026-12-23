@@ -4,6 +4,7 @@ import {
   type Square,
   type PromotionKind,
   isWhite,
+  squareName,
   sameSquare,
 } from "@/lib/chess";
 import { type Difficulty, type GameKind } from "@/lib/game";
@@ -18,13 +19,16 @@ import { GameHistory } from "@/components/chess/GameHistory";
 import { clearLocalGame, readLocalSave } from "@/hooks/localSave";
 import { statusText } from "@/components/chess/statusText";
 import { BattlePanel } from "@/components/chess/BattlePanel";
-import { battleMoves } from "@/lib/battle/moves";
+import { AttackPreview } from "./chess/Combat";
+import { useFeedback } from "./chess/Feedback";
+import { battleMoves, battleTarget } from "@/lib/battle/moves";
 const button =
   "rounded border border-stone-600 px-4 py-2 text-sm text-stone-200 hover:bg-stone-900 disabled:opacity-40";
 export default function ChessBoard() {
   const [kind, setKind] = useState<GameKind | null>(null),
     [difficulty, setDifficulty] = useState<Difficulty>("normal"),
     [selected, setSelected] = useState<Square | null>(null),
+    [preview, setPreview] = useState<Intention | null>(null),
     [promotion, setPromotion] = useState<Intention | null>(null),
     [message, setMessage] = useState("Choose how you would like to play."),
     [notice, setNotice] = useState(""),
@@ -107,6 +111,7 @@ export default function ChessBoard() {
     inProgress ? setConfirming(() => action) : action();
   useEffect(() => {
     setSelected(null);
+    setPreview(null);
     setPromotion(null);
   }, [online.remote?.version, local.game?.revision]);
   const clearUrl = () => history.replaceState({}, "", location.pathname);
@@ -114,6 +119,7 @@ export default function ChessBoard() {
     leave();
     clearUrl();
     setSelected(null);
+    setPreview(null);
     setPromotion(null);
     setNotice("");
     // Switch modes only once the fresh game exists, so the previous game is
@@ -125,21 +131,44 @@ export default function ChessBoard() {
   };
   const send = (intent: Intention | { type: "claim-draw" }) => {
     if (!myTurn || !side) return;
+    setNotice("");
     setSelected(null);
+    setPreview(null);
     setPromotion(null);
     if (kind === "online") void online.send(intent);
     else setMessage(local.submit({ ...intent, side }).message);
   };
+  const feedback = useFeedback(visible);
+  const focusSquare = (sq: Square) =>
+    document
+      .querySelector<HTMLButtonElement>(`[data-square="${squareName(sq)}"]`)
+      ?.focus();
+  const promotes = (intent: Intention) =>
+    visible?.board[intent.from[0]][intent.from[1]]?.toLowerCase() === "p" &&
+    [0, 7].includes(intent.to[0]);
+  const commit = (intent: Intention) => {
+    if (promotes(intent)) setPromotion(intent);
+    else {
+      focusSquare(intent.to);
+      send(intent);
+    }
+  };
+  const cancel = () => {
+    if (promotion) {
+      focusSquare(promotion.to);
+      setPromotion(null);
+    } else if (preview) {
+      focusSquare(preview.to);
+      setPreview(null);
+    } else setSelected(null);
+  };
   const square = (sq: Square) => {
-    if (!myTurn) return;
+    if (!myTurn || promotion) return;
+    setPreview(null);
     if (selected && moves.some((m) => sameSquare(m, sq))) {
       const intent = { from: selected, to: sq };
-      if (
-        visible.board[selected[0]][selected[1]]?.toLowerCase() === "p" &&
-        (sq[0] === 0 || sq[0] === 7)
-      )
-        setPromotion(intent);
-      else send(intent);
+      if (battleTarget(visible.board, selected, sq)) setPreview(intent);
+      else commit(intent);
       return;
     }
     const p = visible.board[sq[0]][sq[1]];
@@ -158,6 +187,7 @@ export default function ChessBoard() {
     clearUrl();
     setKind(null);
     setSelected(null);
+    setPreview(null);
     setPromotion(null);
     setNotice("");
     setMessage("Choose how you would like to play.");
@@ -248,8 +278,22 @@ export default function ChessBoard() {
     computerThinking,
     message,
   });
+  const currentBattle = visible.battle?.ply === visible.moves.length;
+  const showStatus =
+    !currentBattle ||
+    (status !== visible.lastAction?.message && status !== visible.result);
   return (
-    <div className="mx-auto flex min-h-screen w-full max-w-7xl flex-col items-center px-3 py-6 sm:px-6">
+    <div
+      onKeyDown={(e) => {
+        if (e.key === "Escape") {
+          if (confirming) setConfirming(null);
+          else if (feedback.motion !== "reduced" && !selected) feedback.skip();
+          else cancel();
+        }
+      }}
+      data-motion={feedback.motion}
+      className="mx-auto flex min-h-screen w-full max-w-7xl flex-col items-center px-3 py-6 sm:px-6"
+    >
       <h1 className="text-3xl font-light uppercase tracking-widest text-amber-600">
         Chess
       </h1>
@@ -261,30 +305,67 @@ export default function ChessBoard() {
           flipped={kind === "online" && side === "black"}
           onSquare={onSquare}
         />
-        <aside className="flex min-w-0 flex-col gap-4">
+        <aside className="flex min-w-0 flex-col gap-3">
+          {promotion && (
+            <Promotion
+              attacking={!!preview}
+              onChoose={(p: PromotionKind) => {
+                focusSquare(promotion.to);
+                send({ ...promotion, promotion: p });
+              }}
+              onCancel={cancel}
+            />
+          )}
+          {preview && myTurn && !promotion && (
+            <AttackPreview
+              game={visible}
+              intent={preview}
+              promotes={promotes(preview)}
+              onAttack={() => commit(preview)}
+              onCancel={cancel}
+            />
+          )}
+
+          <div role="status" aria-atomic="true" className="sr-only">
+            {feedback.announcement}
+          </div>
           <div className="w-fit rounded-full border border-white/15 bg-white/10 px-4 py-2 text-sm font-bold text-stone-200">
             {visible.status === "finished"
               ? "Game Over"
               : `${visible.sideToMove === "white" ? "White" : "Black"} to Move`}
           </div>
-          <div
-            role="status"
-            aria-live="polite"
-            aria-atomic="true"
-            className="rounded border border-amber-500/45 bg-slate-950/80 px-4 py-3 text-sm text-stone-200"
-          >
-            {status}
-            {/* One live region: secondary notices announce with the status. */}
-            {notice && (
-              <span className="mt-2 block text-stone-300">{notice}</span>
-            )}
-            {kind === "computer" && computerFailure && (
-              <span className="mt-2 block text-stone-400">
-                {computerFailure}
-              </span>
-            )}
-          </div>
-          <BattlePanel game={visible} selected={selected} moves={moves} />
+          <BattlePanel
+            game={visible}
+            inspecting={!!preview || !!promotion}
+            selected={preview || promotion ? null : selected}
+            moves={moves}
+          />
+          {feedback.controls}
+          {(showStatus ||
+            notice ||
+            (kind === "computer" && computerFailure)) && (
+            <div className="rounded border border-amber-500/45 bg-slate-950/80 px-4 py-3 text-sm text-stone-200">
+              {showStatus && (
+                <span
+                  role={kind === "online" && online.error ? "alert" : undefined}
+                >
+                  {status}
+                </span>
+              )}
+
+              {notice && (
+                <span role="alert" className="mt-2 block text-stone-300">
+                  {notice}
+                </span>
+              )}
+              {kind === "computer" && computerFailure && (
+                <span className="mt-2 block text-stone-400">
+                  {computerFailure}
+                </span>
+              )}
+            </div>
+          )}
+
           {kind === "online" &&
             online.remote?.playerSide === "white" &&
             online.remote.waitingForOpponent && (
@@ -348,6 +429,7 @@ export default function ChessBoard() {
               onClick={() => {
                 setMessage(local.undo());
                 setSelected(null);
+                setPreview(null);
                 setPromotion(null);
               }}
             >
@@ -393,9 +475,9 @@ export default function ChessBoard() {
               in this browser if you reload.
             </p>
             <p className="mt-2">
-              Moving onto an enemy piece starts a battle. Both pieces roll a
-              six-sided die: the attacker adds its attack, the defender its
-              defence.{" "}
+              Select an enemy destination to inspect it. Confirm with Attack or
+              press Escape to cancel. Both pieces roll a six-sided die: the
+              attacker adds its attack, the defender its defence.{" "}
               {visible.dice.defenderWinsTies
                 ? "If the attack total beats the defence total,"
                 : "If the attack total is at least the defence total,"}{" "}
@@ -409,12 +491,6 @@ export default function ChessBoard() {
           </details>
         </aside>
       </div>
-      {promotion && (
-        <Promotion
-          onChoose={(p: PromotionKind) => send({ ...promotion, promotion: p })}
-          onCancel={() => setPromotion(null)}
-        />
-      )}
     </div>
   );
 }

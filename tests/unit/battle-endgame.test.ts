@@ -2,11 +2,11 @@ import { expect, it, vi } from "vitest";
 import { type Square, sameSquare, squareName } from "@/lib/chess";
 import { movesFor, submitMove } from "@/lib/game";
 import { publicState } from "@/lib/game/publicState";
-import { validateState } from "@/lib/game/validation";
+import { loadState, validateState } from "@/lib/game/validation";
 import { DIFFICULTY } from "@/lib/ai/difficulty";
 import { unitGrid } from "@/lib/battle/resolve";
 import { searchBattle } from "@/lib/battle/search";
-import { freshUnit, odds } from "@/lib/battle/stats";
+import { odds } from "@/lib/battle/stats";
 import { boardFixture, rolls, unitAt } from "../fixtures";
 
 const a8: Square = [0, 0];
@@ -153,10 +153,11 @@ it("repels the recorded pawn attack when the totals tie at eight", () => {
 it("agrees with the public odds for all 36 queen attacks on a 3 HP king", () => {
   const state = cornerPosition();
   unitAt(state, b8).hp = 3;
+  const view = publicState(state);
   const preview = odds(
-    freshUnit("q"),
-    unitAt(state, b8),
-    publicState(state).dice,
+    view.units[c7[0]][c7[1]]!,
+    view.units[b8[0]][b8[1]]!,
+    view.dice,
   );
   const counts = { defeated: 0, wounded: 0, repelled: 0, fell: 0 };
   for (let attack = 1; attack <= 6; attack++) {
@@ -166,6 +167,12 @@ it("agrees with the public odds for all 36 queen attacks on a 3 HP king", () => 
         { from: c7, to: b8, side: "white" },
         { draw: rolls(attack, defence) },
       );
+      const resolved = publicState(result);
+      expect(resolved.moves.at(-1)?.combat).toEqual({
+        ...resolved.battle,
+        attackerBefore: view.units[c7[0]][c7[1]]!.hp,
+        defenderBefore: 3,
+      });
       counts[result.battle.last!.outcome]++;
     }
   }
@@ -218,4 +225,28 @@ it("lets Normal choose the only unexposed retreat on the preceding turn", () => 
   });
   expect(search.moves[0]).toEqual({ from: b8, to: a8, side: "black" });
   expect(state).toEqual(baseline);
+});
+
+it("keeps pre-hit HP on overkill, allowlists history and reads legacy moves", () => {
+  const start = cornerPosition();
+  unitAt(start, b8).hp = 1;
+  const { state } = submitMove(
+    start,
+    { from: c7, to: b8, side: "white" },
+    { draw: rolls(6, 1) },
+  );
+  const m = state.moves.at(-1)!;
+  Object.assign(m.combat!, { privateNote: "hidden" });
+  const view = publicState(loadState(state));
+  expect(view.moves.at(-1)?.combat).toMatchObject({
+    defenderBefore: 1,
+    defenderHp: 0,
+  });
+  expect(view.moves.at(-1)?.combat).not.toHaveProperty("privateNote");
+  m.combat!.defenderBefore = -1;
+  expect(() => loadState(state)).toThrow();
+  delete m.combat;
+  const legacy = publicState(loadState(state));
+  expect(legacy.battle).toEqual(view.battle);
+  expect(legacy.moves.at(-1)?.combat).toBeUndefined();
 });

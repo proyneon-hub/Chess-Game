@@ -48,3 +48,37 @@
     transform: translateX(12%);
   }
 }
+
+.last-mark::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto auto 0;
+  border-top: 0.8rem solid #422006;
+  border-right: 0.8rem solid transparent;
+}
+[data-motion="reduced"] :is(.battle-hit, .battle-repel) {
+  animation: none;
+}
+[data-motion="compact"] :is(.battle-hit, .battle-repel) {
+  animation: combatPulse 300ms ease-out;
+}
+[data-motion="standard"] :is(.battle-hit, .battle-repel) {
+  animation-duration: 1.3s;
+}
+@keyframes combatPulse {
+  from {
+    opacity: 0.25;
+  }
+  to {
+    opacity: 1;
+  }
+}
+:is(
+  button:not(.chess-square),
+  select,
+  summary,
+  [tabindex="-1"]:not(button)
+):focus-visible {
+  outline: 3px solid #fcd34d;
+  outline-offset: 2px;
+}

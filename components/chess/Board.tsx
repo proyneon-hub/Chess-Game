@@ -40,7 +40,7 @@ const label = (
     m.struck && "hit in the last battle",
     m.repelled && "repelled in the last battle",
     stats,
-    chance !== null && `${chance}% to defeat`,
+    chance !== null && `${chance}% to defeat, inspect attack`,
   ]
     .filter(Boolean)
     .join(", ");
@@ -114,7 +114,9 @@ const BoardSquare = memo(function BoardSquare({
             : "#b58863",
       }}
     >
-      {m.last && <span className="absolute inset-0 bg-yellow-300/45" />}
+      {m.last && (
+        <span className="absolute inset-0 bg-yellow-300/45 last-mark" />
+      )}
       {m.chosen && (
         <span className="absolute inset-0 border-4 border-blue-700" />
       )}
@@ -122,7 +124,7 @@ const BoardSquare = memo(function BoardSquare({
       {m.legal && (
         <span
           className={
-            p
+            chance !== null
               ? "absolute inset-0 rounded-full border-4 border-red-800 ring-2 ring-inset ring-white/80"
               : "absolute h-3.5 w-3.5 rounded-full bg-emerald-900 ring-2 ring-white/85"
           }
@@ -161,7 +163,7 @@ const BoardSquare = memo(function BoardSquare({
       {chance !== null && (
         <span
           aria-hidden="true"
-          className="absolute left-0 top-0 rounded-br bg-red-900 px-1 text-[10px] font-bold leading-4 text-white"
+          className="absolute left-0 bottom-0 rounded-tr bg-red-900 px-0.5 text-[10px] font-bold leading-3 sm:leading-4 text-white"
         >
           {chance}%
         </span>
@@ -191,7 +193,7 @@ export function Board({
   // had focus, the selection, or the king's home square on the viewer's side.
   const [focused, setFocused] = useState<Square | null>(null),
     squares = useRef<(HTMLButtonElement | null)[]>([]);
-  const tabStop: Square = selected ?? focused ?? (flipped ? [0, 4] : [7, 4]);
+  const tabStop: Square = focused ?? selected ?? (flipped ? [0, 4] : [7, 4]);
   const register = useRef(
     (r: number, c: number, el: HTMLButtonElement | null) => {
       squares.current[r * 8 + c] = el;
@@ -291,7 +293,8 @@ export function Board({
                       ),
                     repelled:
                       !!fought &&
-                      fought.outcome === "repelled" &&
+                      (fought.outcome === "repelled" ||
+                        fought.outcome === "fell") &&
                       sameSquare(fought.from, sq),
                   }}
                 />

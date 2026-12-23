@@ -1,9 +1,29 @@
-import type { GameState, PublicEvent, Side } from "@/lib/game/types";
+import type {
+  BattleRecord,
+  GameState,
+  PublicEvent,
+  Side,
+} from "@/lib/game/types";
 import type { Square } from "@/lib/chess";
 import { positionKey } from "@/lib/chessRules";
 import { rulesFor } from "@/lib/battle/config";
 import { unitGrid } from "@/lib/battle/resolve";
 const square = (s: Square | null): Square | null => (s ? [s[0], s[1]] : null);
+const publicBattle = (b: BattleRecord) => ({
+  ply: b.ply,
+  from: square(b.from)!,
+  target: square(b.target)!,
+  attacker: b.attacker,
+  defender: b.defender,
+  attackRoll: b.attackRoll,
+  defenceRoll: b.defenceRoll,
+  attackTotal: b.attackTotal,
+  defenceTotal: b.defenceTotal,
+  damage: b.damage,
+  attackerHp: b.attackerHp,
+  defenderHp: b.defenderHp,
+  outcome: b.outcome,
+});
 /** What both players may see. Piece ids and the dice state stay private. */
 export function publicState(s: GameState) {
   const rules = rulesFor(s).battle,
@@ -19,23 +39,7 @@ export function publicState(s: GameState) {
       defenderWinsTies: rules.defenderWinsTies ?? false,
     },
     units: unitGrid(s),
-    battle: b
-      ? {
-          ply: b.ply,
-          from: square(b.from)!,
-          target: square(b.target)!,
-          attacker: b.attacker,
-          defender: b.defender,
-          attackRoll: b.attackRoll,
-          defenceRoll: b.defenceRoll,
-          attackTotal: b.attackTotal,
-          defenceTotal: b.defenceTotal,
-          damage: b.damage,
-          attackerHp: b.attackerHp,
-          defenderHp: b.defenderHp,
-          outcome: b.outcome,
-        }
-      : null,
+    battle: b ? publicBattle(b) : null,
     sideToMove: s.sideToMove,
     status: s.status,
     result: s.result,
@@ -66,6 +70,15 @@ export function publicState(s: GameState) {
       : null,
     moves: s.moves.map((m) => ({
       number: m.number,
+      ...(m.combat
+        ? {
+            combat: {
+              ...publicBattle(m.combat),
+              attackerBefore: m.combat.attackerBefore,
+              defenderBefore: m.combat.defenderBefore,
+            },
+          }
+        : {}),
       text: m.text,
       message: m.message,
     })),

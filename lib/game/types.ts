@@ -29,7 +29,12 @@ export type Terminal = {
   winner: Side | null;
   terminalPly: number;
 };
-export type MoveRecord = { number: number; text: string; message: string };
+export type MoveRecord = {
+  number: number;
+  text: string;
+  message: string;
+  combat?: BattleRecord & { attackerBefore: number; defenderBefore: number };
+};
 export type ActionOutcome = {
   requestAccepted: boolean;
   turnConsumed: boolean;
