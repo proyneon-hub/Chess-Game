@@ -55,9 +55,9 @@ for (const touch of [false, true]) {
           .map((v) => v.id),
       ).toEqual([]);
       await page.screenshot({
-        path: touch
-          ? "/workspace/court-mobile.png"
-          : "/workspace/court-desktop.png",
+        path: test
+          .info()
+          .outputPath(touch ? "court-mobile.png" : "court-desktop.png"),
         fullPage: true,
       });
       const square = (name: string) =>
@@ -107,7 +107,10 @@ test("supported ally and forced march preview, cancel, reload and commit", async
   await expect(
     page.getByRole("button", { name: /Ask for volunteers.*c4/ }),
   ).toBeEnabled();
-  await page.screenshot({ path: "/workspace/court-crown.png", fullPage: true });
+  await page.screenshot({
+    path: test.info().outputPath("court-crown.png"),
+    fullPage: true,
+  });
   await page.getByRole("button", { name: /Order a forced march.*a3/ }).click();
   const inspect = async () => {
     await page.locator('[data-square="a3"]').click();
@@ -119,7 +122,10 @@ test("supported ally and forced march preview, cancel, reload and commit", async
   await page.reload();
   await expect(page.getByText(/Trust · White 1/)).toBeVisible();
   await inspect();
-  await page.screenshot({ path: "/workspace/court-march.png", fullPage: true });
+  await page.screenshot({
+    path: test.info().outputPath("court-march.png"),
+    fullPage: true,
+  });
   await page.getByRole("button", { name: /Attack a5/ }).click();
   await expect(page.getByText(/Trust · White 0/)).toBeVisible();
 });
