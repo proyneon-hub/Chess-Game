@@ -109,6 +109,13 @@ export async function guestMutation<T>(
 /** Accepts only an empty JSON object. */
 export const emptyBody = (body: unknown) =>
   record(body) && !Object.keys(body).length ? body : null;
+/** Explicit opt-in. An empty object still requests standard play. */
+export const matchSettings = (body: unknown) =>
+  emptyBody(body)
+    ? { court: false }
+    : record(body) && Object.keys(body).length === 1 && body.court === 1
+      ? { court: true }
+      : null;
 const failure = (error: unknown) =>
   error instanceof IncompatibleStateError
     ? { status: 409, message: error.message }

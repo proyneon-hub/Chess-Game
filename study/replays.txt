@@ -1,0 +1,174 @@
+corner/7003/court/0
+1 Black king a8 → b7
+2 The black king on b7 repels the white queen (1+7 against 5+4). The attacker has 8 HP left.
+3 Black king b7 → a8
+3 white court · Hold formation
+4 White king e5 → f4
+5 Black king a8 → b7
+6 White queen defeats the black king on b7 (4+7 against 6+4, 3 damage). The black king has fallen. White wins.
+{ count: 1, plies: 6, choices: 1 }
+opening/7007/court/1
+1 White knight g1 → f3
+2 Black knight b8 → c6
+3 White knight b1 → c3
+4 Black pawn e7 → e5
+5 White knight defeats the black pawn on e5 (6+5 against 4+1, 6 damage).
+6 The white knight on e5 repels the black knight (2+5 against 6+2). The attacker has 4 HP left.
+7 White knight defeats the black knight on c6 (6+5 against 2+2, 7 damage).
+8 Black pawn wounds the white knight on c6 (3+3 against 3+2, 3 damage, 2 HP left).
+9 White knight wounds the black queen on d8 (4+5 against 5+3, 3 damage, 6 HP left).
+10 The white knight on c6 repels the black pawn (1+3 against 4+2). The attacker has 2 HP left.
+11 White knight wounds the black queen on d8 (2+5 against 3+3, 3 damage, 3 HP left).
+12 Black pawn defeats the white knight on c6 (5+3 against 5+2, 3 damage).
+13 White pawn d2 → d4
+14 Black queen defeats the white pawn on d4 (4+7 against 1+1, 9 damage).
+15 White queen defeats the black queen on d4 (5+7 against 6+3, 3 damage).
+16 Black knight g8 → f6
+17 White queen wounds the black knight on f6 (2+7 against 5+2, 3 damage, 2 HP left).
+18 Black bishop c8 → f5
+19 White queen defeats the black knight on f6 (6+7 against 4+2, 7 damage).
+20 The white queen on f6 repels the black pawn (1+3 against 1+3). The attacker has 2 HP left.
+21 White queen wounds the black bishop on f5 (2+7 against 4+2, 3 damage, 2 HP left).
+22 The white queen on f6 repels the black pawn (1+3 against 1+3). The attacker has 1 HP left.
+23 White queen defeats the black bishop on f5 (1+7 against 4+2, 3 damage).
+24 Black bishop f8 → b4
+25 White queen defeats the black pawn on f7 (2+7 against 5+1, 3 damage).
+26 Black king e8 → c8
+27 White queen defeats the black pawn on c7 (4+7 against 3+1, 7 damage).
+28 Black bishop wounds the white knight on c3 (6+5 against 5+2, 4 damage, 1 HP left).
+29 White queen wounds the black king on c8 (3+7 against 5+4, 3 damage, 13 HP left).
+30 Black bishop defeats the white knight on c3 (4+5 against 3+2, 4 damage).
+31 The black king on c8 repels the white queen (1+7 against 4+4). The attacker has 8 HP left.
+32 Black bishop wounds the white king on e1 (6+5 against 3+4, 4 damage, 12 HP left).
+33 White queen wounds the black king on c8 (1+7 against 3+4, 3 damage, 10 HP left).
+34 The white king on e1 repels the black bishop (1+5 against 6+4). The attacker has 4 HP left.
+35 White queen wounds the black king on c8 (5+7 against 4+4, 4 damage, 6 HP left).
+36 Black bishop wounds the white king on e1 (3+5 against 3+4, 3 damage, 9 HP left).
+37 White queen wounds the black king on c8 (5+7 against 4+4, 4 damage, 2 HP left).
+37 black court · Order a forced march — Black bishop c3 · 4/5 HP
+38 Black bishop wounds the white king on e1 (6+6 against 3+4, 5 damage, 4 HP left).
+38 white court · Order a forced march — White queen c7 · 8/9 HP
+39 White queen defeats the black king on c8 (5+8 against 6+4, 3 damage). The black king has fallen. White wins.
+{ count: 1, plies: 39, choices: 2 }
+race/7007/standard/0
+1 White pawn b7 → b8 = Q
+2 Black king e8 → f7
+3 White queen b8 → e5
+4 Black pawn g2 → g1 = Q
+5 White king e1 → e2
+6 Black queen g1 → g4
+7 White king e2 → f2
+8 Black king f7 → g8
+9 White queen e5 → f6
+10 Black queen g4 → e4
+11 White king f2 → g1
+12 Black queen e4 → d3
+13 White queen f6 → c3
+14 Black queen wounds the white queen on c3 (6+7 against 4+3, 6 damage, 3 HP left).
+15 The black queen on d3 repels the white queen (2+7 against 6+3). The attacker has 2 HP left.
+16 Black queen defeats the white queen on c3 (6+7 against 2+3, 8 damage).
+17 White king g1 → g2
+18 Black queen c3 → d3
+19 White king g2 → h1
+20 Black king g8 → g7
+21 White king h1 → h2
+22 Black queen d3 → d6
+23 White king h2 → g2
+24 Black king g7 → h8
+25 White king g2 → h1
+26 Black king h8 → g8
+27 White king h1 → g2
+28 Black queen d6 → b6
+29 White king g2 → h2
+30 Black queen b6 → f6
+31 White king h2 → g1
+32 Black queen f6 → f3
+33 White king g1 → h2
+34 Black queen f3 → f6
+35 White king h2 → h1
+36 Black queen f6 → d4
+37 White king h1 → h2
+38 Black queen d4 → e4
+39 White king h2 → g1
+40 Black queen e4 → e7
+41 White king g1 → h2
+42 Black queen e7 → d6
+43 White king h2 → g1
+44 Black queen d6 → f6
+45 White king g1 → g2
+46 Black queen f6 → e5
+47 White king g2 → g1
+48 Black queen e5 → d4
+49 White king g1 → h2
+50 Black queen d4 → f2
+51 White king h2 → h1
+52 Black queen f2 → f6
+53 White king h1 → g2
+54 Black king g8 → g7
+55 White king g2 → h1
+56 Black queen f6 → c6
+57 White king h1 → h2
+58 Black queen c6 → c7
+59 White king h2 → h1
+60 Black queen c7 → c4
+61 White king h1 → h2
+62 Black queen c4 → b3
+63 White king h2 → g2
+64 Black queen b3 → d5
+65 White king g2 → g1
+66 Black king g7 → f8
+67 White king g1 → f1
+68 Black king f8 → g7
+69 White king f1 → g1
+70 Black queen d5 → e5
+71 White king g1 → f1
+72 Black queen e5 → e6
+73 White king f1 → g2
+74 Black queen e6 → c4
+75 White king g2 → h2
+76 Black queen c4 → d4
+77 White king h2 → h1
+78 Black queen d4 → c5
+79 White king h1 → g2
+80 Black queen c5 → f5
+81 White king g2 → h1
+82 Black queen f5 → b5
+83 White king h1 → g2
+84 Black queen b5 → c6
+85 White king g2 → h2
+86 Black queen c6 → b6
+87 White king h2 → h1
+88 Black queen b6 → g6
+89 White king h1 → h2
+90 Black queen g6 → c2
+91 White king h2 → g1
+92 Black king g7 → g8
+93 White king g1 → h1
+94 Black queen c2 → e4
+95 White king h1 → g1
+96 Black queen e4 → c4
+97 White king g1 → g2
+98 Black queen c4 → c2
+99 White king g2 → h1
+100 Black queen c2 → c5
+101 White king h1 → h2
+102 Black queen c5 → d6
+103 White king h2 → h1
+104 Black queen d6 → c7
+105 White king h1 → g1
+106 Black queen c7 → d7
+107 White king g1 → g2
+108 Black queen d7 → f5
+109 White king g2 → h2
+110 Black queen f5 → d7
+111 White king h2 → g2
+112 Black queen d7 → c7
+113 White king g2 → g1
+114 Black queen c7 → b7
+115 White king g1 → f1
+116 Black queen b7 → b5
+117 White king f1 → g2
+118 Black queen b5 → f5
+119 White king g2 → g1
+120 Black queen f5 → b5
+{ count: 1, plies: 120, choices: 0 }

@@ -8,7 +8,10 @@ import {
 import type { BattleRecord, GameState, Intention } from "@/lib/game/types";
 export const UUID =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
-export type ActionRequest = (Intention | { type: "claim-draw" }) & {
+export type CourtRequest = { type: "court"; encounter: string; option: number };
+export type ActionRequest = (
+  Intention | { type: "claim-draw" } | CourtRequest
+) & {
   actionId: string;
   expectedVersion: number;
 };
@@ -28,6 +31,22 @@ export function parseAction(v: unknown): ActionRequest | null {
     !integer(v.expectedVersion, 1)
   )
     return null;
+  if (v.type === "court") {
+    if (
+      typeof v.encounter !== "string" ||
+      !/^(white|black)\/\d+\/(knight|crown|protection)$/.test(v.encounter) ||
+      !integer(v.option, 0, 63) ||
+      Object.keys(v).length !== 5
+    )
+      return null;
+    return {
+      type: "court",
+      encounter: v.encounter,
+      option: v.option,
+      actionId: v.actionId,
+      expectedVersion: v.expectedVersion,
+    };
+  }
   const claim = v.type === "claim-draw";
   if (
     Object.keys(v).some(

@@ -188,10 +188,21 @@ moved to depth 3 and Advanced to depth 5.
 
 ## Court Decisions pilot (version 1)
 
-Check **Court Decisions** before **Play computer**. Both sides get a court.
-The switch starts off and resets on Choose opponent. Local two-player and
-online games have no court. The optional `court.version` extends a computer
-save without changing the schema or stat table of an existing game.
+Check **Court Decisions** before starting a computer, local or online game.
+The switch defaults off and resets on Choose opponent. Both sides get a court.
+Pass the board to the side to move before choosing in hot-seat play.
+A pilot invitation requires an explicit **Join as Black with Court Decisions**.
+Standard clients can keep using standard invites. Schema 7 and the stats
+remain unchanged.
+
+Online create and join accept an empty object for standard or `{"court":1}`
+for the pilot. Submit moves as before. To answer a prompt send `type` set
+to `court`, the public pending ID in `encounter`, and the zero-based
+`option` index with the usual action ID and expected match version.
+The server derives ownership and private target identity, checks the saved
+revision and commits through the same version check and receipts as moves.
+Both clients receive current squares, visible deeds, effects and options.
+Dice state, stable IDs and the replay journal stay on the server.
 
 Each side counts its own completed moves, including repelled attacks. A court
 can convene only after a wound or loss. Late rules take precedence as soon
@@ -233,7 +244,7 @@ does not forecast future court decisions.
 pending only its encounter and an available option can resolve it. A
 choice advances revision alone. Undo restores the start of the human
 turn including any pending decision, also removing the computer reply
-if present. The restored revision advances to reject stale input. The
+if present. Local two-player undo restores one turn. Online games have no undo. The restored revision advances to reject stale input. The
 usual browser storage limits and 20-ply history cap apply.
 
 For a seeded fixture use `replayCourt(createCourtGame(seed), end.court!.journal)`.

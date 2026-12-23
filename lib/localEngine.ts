@@ -42,10 +42,7 @@ export function loadLocalGame(): LocalSave | null {
     const states = [v.game, v.history.start, ...v.history.completed].map(
       loadState,
     );
-    if (
-      states.some((s) => s.court) &&
-      (v.mode !== "computer" || states.some((s) => !s.court))
-    )
+    if (states.some((s) => s.court) && states.some((s) => !s.court))
       throw Error("Invalid court mode");
     return {
       mode: v.mode,

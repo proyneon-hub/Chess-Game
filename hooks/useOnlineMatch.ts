@@ -2,14 +2,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { Intention } from "@/lib/game/types";
 import type { PublicMatch } from "@/lib/game/publicState";
-type RequestBody = (
-  | {
-      from: Intention["from"];
-      to: Intention["to"];
-      promotion?: Intention["promotion"];
-    }
-  | { type: "claim-draw" }
-) & { actionId: string; expectedVersion: number };
+import type { ActionRequest, CourtRequest } from "@/lib/game/validation";
 export const newerMatch = (
   current: PublicMatch | null,
   incoming: PublicMatch,
@@ -26,7 +19,7 @@ export function useOnlineMatch() {
     generation = useRef(0),
     latest = useRef<PublicMatch | null>(null),
     controllers = useRef(new Set<AbortController>()),
-    pending = useRef<RequestBody | null>(null),
+    pending = useRef<ActionRequest | null>(null),
     inFlight = useRef(false);
   const receive = useCallback((m: PublicMatch) => {
     if (newerMatch(latest.current, m, active.current)) {
@@ -78,7 +71,7 @@ export function useOnlineMatch() {
     [],
   );
   const open = useCallback(
-    async (id?: string) => {
+    async (id?: string, pilot = false) => {
       leave();
       const epoch = generation.current;
       setBusy(true);
@@ -86,7 +79,7 @@ export function useOnlineMatch() {
         const { response, payload } = await request(
           id ? `/api/matches/${id}` : "/api/matches",
           id ? "GET" : "POST",
-          id ? undefined : {},
+          id ? undefined : pilot ? { court: 1 } : {},
         );
         if (epoch !== generation.current) return;
         if (!response.ok)
@@ -144,7 +137,7 @@ export function useOnlineMatch() {
     [],
   );
   const send = useCallback(
-    async (intent?: Intention | { type: "claim-draw" }) => {
+    async (intent?: Intention | CourtRequest | { type: "claim-draw" }) => {
       const id = active.current,
         m = latest.current;
       if (!id || !m || inFlight.current) return;
@@ -208,7 +201,7 @@ export function useOnlineMatch() {
       const { response, payload } = await request(
         `/api/matches/${active.current}/join`,
         "POST",
-        {},
+        latest.current?.state.court ? { court: 1 } : {},
       );
       if (epoch !== generation.current) return;
       if (!response.ok) throw Error(payload.error ?? "Unable to join.");

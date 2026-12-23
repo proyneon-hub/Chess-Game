@@ -1,9 +1,11 @@
+import { options, optionId } from "./battle/court";
 import { createHash, randomBytes, randomUUID } from "node:crypto";
 import { connectToDatabase } from "@/lib/db";
 import {
   type GameState,
   type Side,
   createGameState,
+  createCourtGame,
   submitMove,
 } from "@/lib/game";
 import { publicState, type PublicMatch } from "@/lib/game/publicState";
@@ -55,9 +57,11 @@ const publicMatch = (m: StoredMatch, id: string): PublicMatch => ({
   version: m.version,
   state: publicState(loadState(m.state)),
 });
-export async function createServerMatch(playerId: string) {
+export async function createServerMatch(playerId: string, court = false) {
   await connectToDatabase();
-  const state = createGameState(randomBytes(4).readUInt32LE());
+  const state = (court ? createCourtGame : createGameState)(
+    randomBytes(4).readUInt32LE(),
+  );
   const match = await GameMatch.create({
     inviteId: randomUUID(),
     whitePlayerId: playerId,
@@ -89,7 +93,11 @@ const response = (
   match: PublicMatch | null = null,
   duplicate = false,
 ) => ({ status, error, match, duplicate });
-export async function joinServerMatch(inviteId: string, playerId: string) {
+export async function joinServerMatch(
+  inviteId: string,
+  playerId: string,
+  court = false,
+) {
   if (!UUID.test(inviteId)) return response(404, "Match not found.");
   await connectToDatabase();
   const found = await GameMatch.findOne({ inviteId }).lean();
@@ -98,6 +106,11 @@ export async function joinServerMatch(inviteId: string, playerId: string) {
   loadState(m.state);
   if (playerSide(m, playerId))
     return response(200, null, publicMatch(m, playerId));
+  if (!!m.state.court !== court)
+    return response(
+      409,
+      "Join using the same Court Decisions setting as the host.",
+    );
   const claimed = await GameMatch.findOneAndUpdate(
     { inviteId, blackPlayerId: null, version: m.version },
     {
@@ -110,19 +123,25 @@ export async function joinServerMatch(inviteId: string, playerId: string) {
     ? response(200, null, publicMatch(stored(claimed), playerId))
     : response(409, "This game already has two players.");
 }
-// Canonical JSON hash is independent of key order. Promotion normalization is
-// based on the submitted shape: omitted promotion and q are equivalent, while
-// no other request fields (including expected revision) may change on retry.
-const requestHash = (m: ActionRequest) =>
+// Canonical receipts ignore key order. Only standard play treats an omitted
+// promotion as a queen. Pilot promotions require an explicit selection.
+const requestHash = (m: ActionRequest, court: boolean) =>
   createHash("sha256")
     .update(
       JSON.stringify(
         "type" in m
-          ? { type: m.type, expectedVersion: m.expectedVersion }
+          ? m.type === "court"
+            ? {
+                type: m.type,
+                encounter: m.encounter,
+                option: m.option,
+                expectedVersion: m.expectedVersion,
+              }
+            : { type: m.type, expectedVersion: m.expectedVersion }
           : {
               from: m.from,
               to: m.to,
-              promotion: m.promotion ?? "q",
+              promotion: m.promotion ?? (court ? null : "q"),
               expectedVersion: m.expectedVersion,
             },
       ),
@@ -165,7 +184,7 @@ export async function submitServerMove(
     side = playerSide(m, playerId);
   if (!side) return response(403, "You are not a player in this match.");
   const state = loadState(m.state),
-    hash = requestHash(action),
+    hash = requestHash(action, !!state.court),
     duplicate = receiptResponse(m, playerId, action, hash);
   if (duplicate) return duplicate;
   if (action.expectedVersion !== m.version)
@@ -176,11 +195,29 @@ export async function submitServerMove(
     );
   if (!m.blackPlayerId)
     return response(409, "Waiting for an opponent.", publicMatch(m, playerId));
-  const intent =
+  const revision = state.revision;
+  const result = submitMove(
+    state,
     "type" in action
-      ? { type: action.type, side }
-      : { from: action.from, to: action.to, promotion: action.promotion, side };
-  const result = submitMove(state, intent);
+      ? action.type === "court"
+        ? {
+            type: "court",
+            side,
+            revision,
+            encounter: action.encounter,
+            choice: state.court?.pending
+              ? (options(state).map(optionId)[action.option] ?? "")
+              : "",
+          }
+        : { type: action.type, side, revision }
+      : {
+          from: action.from,
+          to: action.to,
+          ...(action.promotion ? { promotion: action.promotion } : {}),
+          side,
+          revision,
+        },
+  );
   if (!result.requestAccepted)
     return response(422, result.message, publicMatch(m, playerId));
   validateState(result.state);

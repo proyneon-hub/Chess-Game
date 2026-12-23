@@ -57,7 +57,7 @@ export default function ChessBoard() {
       local.submit,
       setMessage,
     );
-  const court = kind === "computer" ? local.game?.court : undefined;
+  const court = visible?.court;
   const myTurn =
     !!visible &&
     !!side &&
@@ -128,7 +128,7 @@ export default function ChessBoard() {
     setNotice("");
     // Switch modes only once the fresh game exists, so the previous game is
     // never shown (or saved) under the new mode.
-    void local.reset(mode === "computer" && pilot).then(() => {
+    void local.reset(pilot).then(() => {
       setKind(mode);
       setMessage("White to move.");
     });
@@ -136,10 +136,9 @@ export default function ChessBoard() {
   const send = (intent: Intention | { type: "claim-draw" }) => {
     if (!myTurn || !side || court?.pending) return;
     if (
-      court?.white.rest &&
+      court?.[side].rest?.sq &&
       "from" in intent &&
-      local.game!.pieceIds[intent.from[0]][intent.from[1]] ===
-        court.white.rest.id &&
+      sameSquare(intent.from, court[side].rest.sq) &&
       !window.confirm(
         "Break the knight’s leave? This cancels healing and costs 1 trust.",
       )
@@ -223,6 +222,15 @@ export default function ChessBoard() {
           Choose your opponent and start a game.
         </p>
         <div className="mt-8 grid w-full gap-3">
+          <label className="flex cursor-pointer items-center gap-3 px-4 py-3 text-sm text-stone-200">
+            <input
+              type="checkbox"
+              className="h-5 w-5 accent-amber-300"
+              checked={pilot}
+              onChange={(e) => setPilot(e.target.checked)}
+            />
+            Court Decisions (pilot) · applies to your next game in any mode
+          </label>
           <button
             className={button + " py-4 text-left"}
             onClick={() => start("local")}
@@ -255,21 +263,12 @@ export default function ChessBoard() {
                 <option value="advanced">Advanced</option>
               </select>
             </label>
-            <label className="flex cursor-pointer items-center gap-3 px-4 py-3 text-sm text-stone-200">
-              <input
-                type="checkbox"
-                className="h-5 w-5 accent-amber-300"
-                checked={pilot}
-                onChange={(e) => setPilot(e.target.checked)}
-              />
-              Court Decisions (pilot)
-            </label>
           </div>
           <button
             className={button + " py-4 text-left"}
             onClick={() => {
               setKind("online");
-              void open();
+              void open(undefined, pilot);
             }}
           >
             Play online
@@ -362,12 +361,27 @@ export default function ChessBoard() {
               ? "Game Over"
               : `${visible.sideToMove === "white" ? "White" : "Black"} to Move`}
           </div>
-          {court && local.game && local.engine && (
+          {court && (
             <Court
-              engine={local.engine}
-              game={local.game}
-              choose={(a) => {
-                setMessage(local.submit(a).message);
+              game={visible}
+              canChoose={myTurn}
+              choose={(index) => {
+                if (!myTurn || !court.pending) return;
+                if (kind === "online")
+                  void online.send({
+                    type: "court",
+                    encounter: court.pending.id,
+                    option: index,
+                  });
+                else {
+                  const engine = local.engine!,
+                    game = local.game!;
+                  setMessage(
+                    local.submit(
+                      engine.decision(game, engine.options(game)[index]),
+                    ).message,
+                  );
+                }
                 focusSquare(selected ?? [6, 4]);
               }}
             />
@@ -431,7 +445,7 @@ export default function ChessBoard() {
                 className={button}
                 onClick={() => void online.join()}
               >
-                Join as Black
+                Join as Black{court ? " with Court Decisions" : ""}
               </button>
             )}
           {kind === "online" && online.retryable && (
@@ -463,9 +477,12 @@ export default function ChessBoard() {
             </button>
             <button
               className={button + " flex-1"}
-              disabled={(kind !== "local" && !court) || !local.canUndo}
+              disabled={
+                (kind !== "local" && !(kind === "computer" && court)) ||
+                !local.canUndo
+              }
               onClick={() => {
-                setMessage(local.undo());
+                setMessage(local.undo(kind === "computer"));
                 setSelected(null);
                 setPreview(null);
                 setPromotion(null);

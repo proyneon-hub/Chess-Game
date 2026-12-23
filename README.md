@@ -28,6 +28,7 @@ Open [localhost:3000](http://localhost:3000). Local and computer games need no d
 
 ## Play
 
+- **Court Decisions** is optional in all three modes. Online guests must also opt in when joining. See [pilot rules](docs/battle-rules.md#court-decisions-pilot-version-1) and the [validation study](study/README.md).
 - **Play here:** two players, one board, with Undo for up to 20 completed turns.
 - **Play computer:** White against a worker-based opponent. Easy searches depth 1 and plays any move within 0.8 pawns of its best; Normal searches depth 3; Advanced searches depth 5 within about 1.5 s. These are soft search budgets.
 - **Play online:** create a private invite. The creator is White; the recipient explicitly selects **Join as Black**. Black sees the board from Black's side. Keep the same browser profile to retain the signed guest identity; it renews with activity and expires after 30 days without a visit, like inactive matches.

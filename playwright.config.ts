@@ -8,6 +8,7 @@ export default defineConfig({
   reporter: [["list"], ["html", { open: "never" }]],
   use: {
     baseURL: "http://localhost:3100",
+    launchOptions: { executablePath: process.env.CHESS_CHROMIUM },
     trace: "retain-on-failure",
     ...devices["Desktop Chrome"],
   },

@@ -1,0 +1,127 @@
+npm run test
+
+> test
+> vitest run
+
+
+ RUN  v5.0.1 /workspace/Chess-Game
+
+
+ Test Files  11 passed (11)
+      Tests  88 passed (88)
+   Start at  06:16:49
+   Duration  13.68s (tests 73%, import 20%, transform 7%, worker 1%)
+
+    Isolate  11 workers spawned · ~247ms startup each (spawn + environment, per file)
+             at least ~2.47s faster with isolate: false — reuses workers across files instead of one per file
+
+npm run lint
+
+> lint
+> next lint
+
+`next lint` is deprecated and will be removed in Next.js 16.
+For new projects, use create-next-app to choose your preferred linter.
+For existing projects, migrate to the ESLint CLI:
+npx @next/codemod@canary next-lint-to-eslint-cli .
+
+✔ No ESLint warnings or errors
+npm run typecheck
+
+> typecheck
+> tsc --noEmit --incremental false
+
+npm run format:check
+
+> format:check
+> prettier --check "app/**/*.{ts,tsx}" "models/**/*.ts" "lib/**/*.ts" "hooks/**/*.ts" "components/**/*.tsx" "tests/**/*.ts" "scripts/**/*.ts"
+
+Checking formatting...
+All matched files use Prettier code style!
+npm run build
+
+> build
+> next build
+
+   ▲ Next.js 15.5.29
+
+   Creating an optimized production build ...
+ ✓ Compiled successfully in 12.6s
+   Linting and checking validity of types ...
+   Collecting page data ...
+   Generating static pages (0/6) ...
+   Generating static pages (1/6)
+   Generating static pages (2/6)
+   Generating static pages (4/6)
+ ✓ Generating static pages (6/6)
+   Finalizing page optimization ...
+   Collecting build traces ...
+
+Route (app)                                 Size  First Load JS
+┌ ○ /                                    14.1 kB         117 kB
+├ ○ /_not-found                            135 B         103 kB
+├ ƒ /api/health                            135 B         103 kB
+├ ƒ /api/matches                           135 B         103 kB
+├ ƒ /api/matches/[id]                      135 B         103 kB
+├ ƒ /api/matches/[id]/join                 135 B         103 kB
+└ ○ /icon.svg                                0 B            0 B
++ First Load JS shared by all             103 kB
+  ├ chunks/255-73938ce8a8eac1ad.js       46.6 kB
+  ├ chunks/4bd1b696-c023c6e3521b1417.js  54.2 kB
+  └ other shared chunks (total)          1.99 kB
+
+
+○  (Static)   prerendered as static content
+ƒ  (Dynamic)  server-rendered on demand
+
+npm run test:e2e
+
+> test:e2e
+> playwright test
+
+
+Running 41 tests using 1 worker
+
+  ✓   1 tests/e2e/a11y.spec.ts:22:5 › menu, local game, and discard confirmation (12.3s)
+  ✓   2 tests/e2e/a11y.spec.ts:33:5 › online waiting screen and promotion dialog (13.8s)
+  ✓   3 tests/e2e/battle.spec.ts:28:5 › pieces show HP, a selection shows odds, and a battle shows its dice (8.1s)
+  ✓   4 tests/e2e/battle.spec.ts:87:5 › defeating the king ends the game, on a phone-sized screen (2.5s)
+  ✓   5 tests/e2e/battle.spec.ts:125:7 › Keyboard combat, focus and single announcement at margin 0 (3.1s)
+  ✓   6 tests/e2e/battle.spec.ts:125:7 › Keyboard combat, focus and single announcement at margin 1 (3.2s)
+  ✓   7 tests/e2e/battle.spec.ts:192:9 › Touch › King preview at 360 (2.6s)
+  ✓   8 tests/e2e/battle.spec.ts:192:9 › Touch › King preview at 390 (2.5s)
+  ✓   9 tests/e2e/battle.spec.ts:192:9 › Touch › King preview at 640 (2.3s)
+  ✓  10 tests/e2e/battle.spec.ts:192:9 › Touch › King preview at 1280 (2.8s)
+  ✓  11 tests/e2e/battle.spec.ts:226:7 › Touch › attack promotion remains cancellable (2.3s)
+  ✓  12 tests/e2e/battle.spec.ts:248:5 › compact feedback ends without moving focus or shifting expanded history (5.2s)
+  ✓  13 tests/e2e/court.spec.ts:4:5 › choosing another opponent resets the pilot (2.5s)
+  ✓  14 tests/e2e/court.spec.ts:23:9 › keyboard › reload a pending decision and cancel without breaking leave (7.8s)
+  ✓  15 tests/e2e/court.spec.ts:23:9 › touch › reload a pending decision and cancel without breaking leave (7.6s)
+  ✓  16 tests/e2e/court.spec.ts:90:5 › supported ally and forced march preview, cancel, reload and commit (3.4s)
+  ✓  17 tests/e2e/game.spec.ts:9:5 › ordinary opening, keyboard moves, undo, and production privacy (3.1s)
+  ✓  18 tests/e2e/game.spec.ts:42:5 › AI completes and restart cancels worker (5.8s)
+  ✓  19 tests/e2e/game.spec.ts:58:5 › an easy computer game replies and survives a reload (2.5s)
+  ✓  20 tests/e2e/game.spec.ts:77:5 › mobile board fits and respects reduced motion (1.9s)
+  ✓  21 tests/e2e/game.spec.ts:91:5 › MongoDB invite, separate sessions, Black orientation, retries and leave (8.3s)
+  ✓  22 tests/e2e/game.spec.ts:130:5 › cross-origin and oversized API requests are rejected (36ms)
+  ✓  23 tests/e2e/game.spec.ts:145:5 › full computer search runs in a worker with no main-thread search task (3.5s)
+  ✓  24 tests/e2e/game.spec.ts:196:5 › security headers are sent and the CSP allows the computer worker (3.1s)
+  ✓  25 tests/e2e/game.spec.ts:222:5 › the board is one tab stop with arrow, Home and End navigation (2.5s)
+  ✓  26 tests/e2e/game.spec.ts:252:5 › local games survive a reload and resets ask before discarding (3.0s)
+  ✓  27 tests/e2e/game.spec.ts:278:5 › a corrupted saved game falls back to a fresh start (1.3s)
+  ✓  28 tests/e2e/game.spec.ts:293:5 › unknown pages show a way home and pages carry metadata (1.4s)
+  ✓  29 tests/e2e/game.spec.ts:314:5 › the computer reuses one worker across turns (3.2s)
+  ✓  30 tests/e2e/game.spec.ts:342:5 › the rules engine loads only for local and computer play (2.2s)
+  ✓  31 tests/e2e/game.spec.ts:364:5 › a late worker reply cannot play in a restarted game at the same revision (2.3s)
+  ✓  32 tests/e2e/progression.spec.ts:2:5 › Choose opponent clears old messages and cancels an outstanding computer turn (4.0s)
+  ✓  33 tests/e2e/progression.spec.ts:27:5 › worker construction failure still completes the computer turn (1.9s)
+  ✓  34 tests/e2e/recovery.spec.ts:33:5 › dropped move response retries the same intent exactly once (5.5s)
+  ✓  35 tests/e2e/recovery.spec.ts:67:5 › keyboard promotion works online and returns focus to the board (4.0s)
+  ✓  36 tests/e2e/recovery.spec.ts:94:5 › leaving during an in-flight poll cannot restore the old match (5.1s)
+  ✓  37 tests/e2e/recovery.spec.ts:123:5 › both players see the same battle, dice and HP online (7.8s)
+  ✓  38 tests/e2e/recovery.spec.ts:167:5 › unchanged polls answer 304 and a move still reaches the opponent (7.5s)
+  ✓  39 tests/e2e/recovery.spec.ts:185:7 › hot seat Black owns the pilot prompt across reloads (3.9s)
+  ✓  40 tests/e2e/recovery.spec.ts:185:7 › online Black owns the pilot prompt across reloads (11.7s)
+  ✓  41 tests/e2e/sync.spec.ts:10:5 › signed players commit a promotion, decision, reply and terminal attack exactly once (730ms)
+
+  41 passed (3.2m)

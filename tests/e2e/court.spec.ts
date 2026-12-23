@@ -1,7 +1,7 @@
 import { test, expect } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { council } from "../courtFixture";
-test("computer setup opts in only for computer games", async ({ page }) => {
+test("choosing another opponent resets the pilot", async ({ page }) => {
   await page.goto("/");
   const box = page.getByRole("checkbox", { name: /Court Decisions/ });
   await expect(box).not.toBeChecked();

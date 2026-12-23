@@ -1,3 +1,4 @@
+import { pilotFixture } from "../pilotFixture";
 import { test, expect, type Page } from "@playwright/test";
 import { readFileSync } from "node:fs";
 import mongoose from "mongoose";
@@ -179,3 +180,81 @@ test("unchanged polls answer 304 and a move still reaches the opponent", async (
   await expect(guest.getByText(/Black to Move/)).toBeVisible();
   await context.close();
 });
+
+for (const online of [false, true]) {
+  test(
+    (online ? "online" : "hot seat") +
+      " Black owns the pilot prompt across reloads",
+    async ({ page, browser }) => {
+      const game = pilotFixture();
+      await page.goto("/");
+      await page.getByRole("checkbox", { name: /Court Decisions/ }).check();
+      await page
+        .getByRole("button", { name: online ? /Play online/ : /Play here/ })
+        .click();
+      await expect(page.getByText("Piece histories")).toBeVisible();
+      const guest = online ? await browser.newPage() : page;
+      try {
+        if (online) {
+          await expect(page.getByText("Copy invite link")).toBeVisible();
+          await guest.goto(page.url());
+          await guest
+            .getByRole("button", { name: "Join as Black with Court Decisions" })
+            .click();
+          await expect(
+            guest.getByText("White to Move", { exact: true }),
+          ).toBeVisible();
+          await expect(page.getByText("Copy invite link")).toHaveCount(0);
+          await fixture(new URL(page.url()).searchParams.get("match")!, game);
+        } else {
+          await page.evaluate(
+            (save) => localStorage.setItem("chess:local-game:v1", save),
+            JSON.stringify({
+              mode: "local",
+              difficulty: "normal",
+              game,
+              history: { start: game, completed: [] },
+            }),
+          );
+        }
+        await page.reload();
+        const move = async (p: Page, from: string, to: string) => {
+          for (const square of [from, to])
+            await p.locator('[data-square="' + square + '"]').click();
+        };
+        await move(page, "a7", "b8");
+        await page.getByRole("button", { name: "Choose promotion" }).click();
+        await page.getByRole("button", { name: "Attack", exact: true }).click();
+        const leave = guest.getByRole("button", { name: /Grant leave/ });
+        await expect(leave).toBeVisible();
+        if (online) {
+          await expect(page.getByText("Black is deciding…")).toBeVisible();
+          await expect(
+            page.getByRole("button", { name: /Grant leave/ }),
+          ).toHaveCount(0);
+        }
+        await guest.reload();
+        await leave.click();
+        await expect(guest.getByText(/on leave · 2/)).toBeVisible();
+        await guest.reload();
+        await expect(guest.getByText(/on leave · 2/)).toBeVisible();
+        await move(guest, "e8", "f8");
+        await expect(page.getByText(/on leave · 1/)).toBeVisible();
+        const undo = page.getByRole("button", { name: "Undo" });
+        if (!online) {
+          await undo.click();
+          await expect(leave).toBeVisible();
+          await leave.click();
+          await move(page, "e8", "f8");
+        } else await expect(undo).toBeDisabled();
+        await move(page, "b8", "f8");
+        await page.getByRole("button", { name: "Attack f8" }).click();
+        await expect(
+          guest.getByText("Game Over", { exact: true }),
+        ).toBeVisible();
+      } finally {
+        if (online) await guest.close();
+      }
+    },
+  );
+}

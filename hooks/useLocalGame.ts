@@ -54,9 +54,10 @@ export function useLocalGame() {
     }
     return result;
   }, []);
-  const undo = useCallback(() => {
+  const undo = useCallback((computer: boolean) => {
     let restored = engine.current!.undoTurn(history.current!, current.current!);
     if (
+      computer &&
       restored.game.court &&
       restored.game.sideToMove === "black" &&
       restored.history.completed.length

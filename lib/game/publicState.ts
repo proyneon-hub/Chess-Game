@@ -7,6 +7,7 @@ import type {
 import type { Square } from "@/lib/chess";
 import { positionKey } from "@/lib/chessRules";
 import { rulesFor } from "@/lib/battle/config";
+import { options, roster } from "../battle/court";
 import { unitGrid } from "@/lib/battle/resolve";
 const square = (s: Square | null): Square | null => (s ? [s[0], s[1]] : null);
 const publicBattle = (b: BattleRecord) => ({
@@ -24,12 +25,56 @@ const publicBattle = (b: BattleRecord) => ({
   defenderHp: b.defenderHp,
   outcome: b.outcome,
 });
+// Link effects to current squares. Persistent identifiers, journal and RNG
+// stay private. Option indices are scoped to the exact match version.
+function publicCourt(s: GameState) {
+  const court = s.court!;
+  const team = (side: Side) => {
+    const c = court[side],
+      pieces = roster(s, side);
+    const at = (id: string) => pieces.find((p) => p.id === id)?.sq ?? null;
+    return {
+      trust: c.trust,
+      rest: c.rest ? { sq: at(c.rest.id), left: c.rest.left } : null,
+      guard: at(c.guard),
+      march: at(c.march),
+      volunteer: at(c.volunteer),
+      pieces: pieces.map(({ sq, label, d }) => ({
+        sq,
+        label,
+        d: {
+          survived: d.survived,
+          defeated: [...d.defeated],
+          titles: [...d.titles],
+          promised: d.promised,
+          honored: d.honored,
+          former: d.former,
+          supported: d.supported,
+        },
+      })),
+    };
+  };
+  return {
+    version: 1 as const,
+    white: team("white"),
+    black: team("black"),
+    pending: court.pending
+      ? { kind: court.pending.kind, id: court.pending.id }
+      : null,
+    options: options(s).map(({ label, detail, disabled }) => ({
+      label,
+      detail,
+      disabled: !!disabled,
+    })),
+  };
+}
 /** What both players may see. Piece ids and the dice state stay private. */
 export function publicState(s: GameState) {
   const rules = rulesFor(s).battle,
     b = s.battle.last;
   // Every nested record is allowlisted too. Future private fields stay private.
   return {
+    ...(s.court ? { court: publicCourt(s) } : {}),
     board: s.board.map((r) => r.map((p) => p)),
     // The game's own dice rules, so the browser shows this game's odds.
     dice: {

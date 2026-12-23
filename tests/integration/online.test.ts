@@ -1,3 +1,5 @@
+import { council } from "../courtFixture";
+import { replayCourt } from "@/lib/game";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { MongoMemoryServer } from "mongodb-memory-server";
 import mongoose from "mongoose";
@@ -387,4 +389,52 @@ describe("health", () => {
     expect(response.status).toBe(200);
     expect(await response.json()).toEqual({ ok: true });
   });
+});
+
+it("White protects a knight and both clients see the same reduced damage, history and expiry", async () => {
+  const white = randomUUID(),
+    black = randomUUID();
+  const { id } = await createServerMatch(white, true);
+  const joined = await joinServerMatch(id, black, true);
+  const start = council("protection");
+  await GameMatch.updateOne({ inviteId: id }, { $set: { state: start } });
+  let version = joined.match!.version;
+  async function commit(player: string, intent: object) {
+    const reply = await submitServerMove(id, player, {
+      ...intent,
+      actionId: randomUUID(),
+      expectedVersion: version,
+    });
+    expect(reply.status).toBe(200);
+    version++;
+    for (const owner of [white, black]) {
+      const fresh = await getServerMatch(id, owner);
+      expect(fresh!.version).toBe(version);
+      expect(fresh!.state).toEqual(reply.match!.state);
+      assertPrivate(fresh);
+    }
+    return reply.match!.state;
+  }
+  const chosen = await commit(white, {
+    type: "court",
+    encounter: start.court!.pending!.id,
+    option: 0,
+  });
+  expect(chosen.court!.white.guard).toEqual([4, 2]);
+  expect(chosen.sideToMove).toBe("white");
+  const protectedTurn = await commit(white, { from: [7, 4], to: [7, 5] });
+  expect(protectedTurn.units[4][2]!.guarded).toBe(true);
+  const attacked = await commit(black, { from: [0, 2], to: [4, 2] });
+  expect(attacked.battle).toMatchObject({
+    damage: 3,
+    attackTotal: 8,
+    defenceTotal: 4,
+    defenderHp: 1,
+  });
+  expect(attacked.events.at(-1)!.message).toBe("Guard absorbed 1 damage.");
+  expect(attacked.court!.white.guard).toBeNull();
+  const end = await storedState(id);
+  expect(
+    replayCourt(start, end.court!.journal.slice(start.court!.journal.length)),
+  ).toEqual(end);
 });

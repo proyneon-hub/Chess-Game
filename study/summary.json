@@ -1,0 +1,2375 @@
+{
+  "all": {
+    "baseline": {
+      "n": 600,
+      "results": {
+        "white": 305,
+        "cap": 207,
+        "black": 88
+      },
+      "reasons": {
+        "king-defeated": 393,
+        "cap": 207
+      },
+      "finished": [
+        15,
+        59
+      ],
+      "observed": [
+        37,
+        120
+      ],
+      "fullLength": [
+        37,
+        ">120"
+      ],
+      "timing": {
+        "n": 34201,
+        "medianUs": 1570,
+        "p95Us": 5054,
+        "depths": {
+          "3": 6141,
+          "2": 22548,
+          "1": 5512
+        },
+        "interrupted": 28060
+      },
+      "engines": {
+        "old": {
+          "n": 34201,
+          "medianUs": 1570,
+          "p95Us": 5054,
+          "depths": {
+            "3": 6141,
+            "2": 22548,
+            "1": 5512
+          },
+          "interrupted": 28060
+        },
+        "new": {
+          "n": 0,
+          "medianUs": null,
+          "p95Us": null,
+          "depths": {},
+          "interrupted": 0
+        }
+      },
+      "options": {},
+      "encounters": {},
+      "pending": 0,
+      "passOptions": 0,
+      "repeats": 4626,
+      "repeatsGames": 235,
+      "kings": 2326,
+      "kingsGames": 596,
+      "promotions": 216,
+      "promotionsGames": 115,
+      "offers": 0,
+      "offersGames": 0
+    },
+    "duel": {
+      "n": 600,
+      "results": {
+        "white": 220,
+        "cap": 308,
+        "black": 70,
+        "draw": 2
+      },
+      "reasons": {
+        "king-defeated": 290,
+        "cap": 308,
+        "fivefold": 2
+      },
+      "finished": [
+        12,
+        75
+      ],
+      "observed": [
+        120,
+        120
+      ],
+      "fullLength": [
+        ">120",
+        ">120"
+      ],
+      "timing": {
+        "n": 44654,
+        "medianUs": 2690,
+        "p95Us": 9844,
+        "depths": {
+          "3": 4701,
+          "2": 31495,
+          "1": 8458
+        },
+        "interrupted": 39953
+      },
+      "engines": {
+        "old": {
+          "n": 22357,
+          "medianUs": 1471,
+          "p95Us": 4822,
+          "depths": {
+            "3": 2978,
+            "2": 18219,
+            "1": 1160
+          },
+          "interrupted": 19379
+        },
+        "new": {
+          "n": 22297,
+          "medianUs": 3553,
+          "p95Us": 13190,
+          "depths": {
+            "2": 13276,
+            "1": 7298,
+            "3": 1723
+          },
+          "interrupted": 20574
+        }
+      },
+      "options": {},
+      "encounters": {},
+      "pending": 0,
+      "passOptions": 0,
+      "repeats": 9624,
+      "repeatsGames": 340,
+      "kings": 1534,
+      "kingsGames": 520,
+      "promotions": 229,
+      "promotionsGames": 131,
+      "offers": 0,
+      "offersGames": 0,
+      "winsByEngineAndColor": {
+        "old": {
+          "white": 155,
+          "black": 65
+        },
+        "new": {
+          "white": 65,
+          "black": 5
+        }
+      },
+      "oldWins": 220,
+      "newWins": 70
+    },
+    "standard": {
+      "n": 600,
+      "results": {
+        "white": 136,
+        "cap": 450,
+        "draw": 6,
+        "black": 8
+      },
+      "reasons": {
+        "king-defeated": 144,
+        "cap": 450,
+        "fivefold": 6
+      },
+      "finished": [
+        2,
+        88
+      ],
+      "observed": [
+        120,
+        120
+      ],
+      "fullLength": [
+        ">120",
+        ">120"
+      ],
+      "timing": {
+        "n": 56553,
+        "medianUs": 3509,
+        "p95Us": 11670,
+        "depths": {
+          "2": 37387,
+          "1": 17825,
+          "3": 1341
+        },
+        "interrupted": 55212
+      },
+      "engines": {
+        "old": {
+          "n": 0,
+          "medianUs": null,
+          "p95Us": null,
+          "depths": {},
+          "interrupted": 0
+        },
+        "new": {
+          "n": 56553,
+          "medianUs": 3509,
+          "p95Us": 11670,
+          "depths": {
+            "2": 37387,
+            "1": 17825,
+            "3": 1341
+          },
+          "interrupted": 55212
+        }
+      },
+      "options": {},
+      "encounters": {},
+      "pending": 0,
+      "passOptions": 0,
+      "repeats": 14646,
+      "repeatsGames": 470,
+      "kings": 621,
+      "kingsGames": 403,
+      "promotions": 235,
+      "promotionsGames": 136,
+      "offers": 0,
+      "offersGames": 0,
+      "paired": {
+        "changedResult": 256,
+        "bothFinished": 147,
+        "transitions": {
+          "white to white": 136,
+          "white to cap": 166,
+          "cap to cap": 204,
+          "black to draw": 4,
+          "black to cap": 80,
+          "white to black": 2,
+          "black to black": 4,
+          "cap to black": 2,
+          "white to draw": 1,
+          "cap to draw": 1
+        },
+        "plies": {
+          "same": 325,
+          "higher": 269,
+          "lower": 6
+        },
+        "repeats": {
+          "same": 133,
+          "higher": 437,
+          "lower": 30
+        },
+        "kings": {
+          "same": 210,
+          "lower": 383,
+          "higher": 7
+        },
+        "promotions": {
+          "same": 552,
+          "lower": 15,
+          "higher": 33
+        }
+      }
+    },
+    "court": {
+      "n": 600,
+      "results": {
+        "white": 136,
+        "cap": 448,
+        "draw": 6,
+        "black": 10
+      },
+      "reasons": {
+        "king-defeated": 146,
+        "cap": 448,
+        "fivefold": 6
+      },
+      "finished": [
+        2,
+        88
+      ],
+      "observed": [
+        120,
+        120
+      ],
+      "fullLength": [
+        ">120",
+        ">120"
+      ],
+      "timing": {
+        "n": 56495,
+        "medianUs": 3519,
+        "p95Us": 12508,
+        "depths": {
+          "2": 37336,
+          "1": 17823,
+          "3": 1336
+        },
+        "interrupted": 55159
+      },
+      "engines": {
+        "old": {
+          "n": 0,
+          "medianUs": null,
+          "p95Us": null,
+          "depths": {},
+          "interrupted": 0
+        },
+        "new": {
+          "n": 56495,
+          "medianUs": 3519,
+          "p95Us": 12508,
+          "depths": {
+            "2": 37336,
+            "1": 17823,
+            "3": 1336
+          },
+          "interrupted": 55159
+        }
+      },
+      "options": {
+        "hold": 91,
+        "guard": 72,
+        "leave": 56,
+        "march": 8
+      },
+      "encounters": {
+        "crown": 99,
+        "protection": 72,
+        "knight": 56
+      },
+      "pending": 1,
+      "passOptions": 91,
+      "repeats": 14637,
+      "repeatsGames": 470,
+      "kings": 624,
+      "kingsGames": 404,
+      "promotions": 235,
+      "promotionsGames": 136,
+      "offers": 227,
+      "offersGames": 167,
+      "paired": {
+        "changedResult": 2,
+        "bothFinished": 150,
+        "transitions": {
+          "white to white": 136,
+          "cap to cap": 448,
+          "draw to draw": 6,
+          "cap to black": 2,
+          "black to black": 8
+        },
+        "plies": {
+          "same": 598,
+          "lower": 2
+        },
+        "repeats": {
+          "same": 591,
+          "higher": 4,
+          "lower": 5
+        },
+        "kings": {
+          "same": 594,
+          "higher": 5,
+          "lower": 1
+        },
+        "promotions": {
+          "same": 596,
+          "higher": 2,
+          "lower": 2
+        }
+      }
+    }
+  },
+  "opening": {
+    "baseline": {
+      "n": 100,
+      "results": {
+        "white": 42,
+        "black": 33,
+        "cap": 25
+      },
+      "reasons": {
+        "king-defeated": 75,
+        "cap": 25
+      },
+      "finished": [
+        37,
+        87
+      ],
+      "observed": [
+        50,
+        120
+      ],
+      "fullLength": [
+        50,
+        ">120"
+      ],
+      "timing": {
+        "n": 6286,
+        "medianUs": 3106,
+        "p95Us": 8161,
+        "depths": {
+          "2": 4880,
+          "1": 1244,
+          "3": 162
+        },
+        "interrupted": 6124
+      },
+      "engines": {
+        "old": {
+          "n": 6286,
+          "medianUs": 3106,
+          "p95Us": 8161,
+          "depths": {
+            "2": 4880,
+            "1": 1244,
+            "3": 162
+          },
+          "interrupted": 6124
+        },
+        "new": {
+          "n": 0,
+          "medianUs": null,
+          "p95Us": null,
+          "depths": {},
+          "interrupted": 0
+        }
+      },
+      "options": {},
+      "encounters": {},
+      "pending": 0,
+      "passOptions": 0,
+      "repeats": 72,
+      "repeatsGames": 19,
+      "kings": 593,
+      "kingsGames": 100,
+      "promotions": 8,
+      "promotionsGames": 7,
+      "offers": 0,
+      "offersGames": 0
+    },
+    "duel": {
+      "n": 100,
+      "results": {
+        "black": 30,
+        "cap": 43,
+        "white": 26,
+        "draw": 1
+      },
+      "reasons": {
+        "king-defeated": 56,
+        "cap": 43,
+        "fivefold": 1
+      },
+      "finished": [
+        45,
+        114
+      ],
+      "observed": [
+        111,
+        120
+      ],
+      "fullLength": [
+        111,
+        ">120"
+      ],
+      "timing": {
+        "n": 8493,
+        "medianUs": 4596,
+        "p95Us": 19675,
+        "depths": {
+          "1": 4169,
+          "2": 4164,
+          "3": 160
+        },
+        "interrupted": 8333
+      },
+      "engines": {
+        "old": {
+          "n": 4256,
+          "medianUs": 3005,
+          "p95Us": 8061,
+          "depths": {
+            "2": 3528,
+            "1": 599,
+            "3": 129
+          },
+          "interrupted": 4127
+        },
+        "new": {
+          "n": 4237,
+          "medianUs": 7793,
+          "p95Us": 29488,
+          "depths": {
+            "1": 3570,
+            "2": 636,
+            "3": 31
+          },
+          "interrupted": 4206
+        }
+      },
+      "options": {},
+      "encounters": {},
+      "pending": 0,
+      "passOptions": 0,
+      "repeats": 252,
+      "repeatsGames": 47,
+      "kings": 513,
+      "kingsGames": 95,
+      "promotions": 18,
+      "promotionsGames": 16,
+      "offers": 0,
+      "offersGames": 0,
+      "winsByEngineAndColor": {
+        "old": {
+          "white": 24,
+          "black": 26
+        },
+        "new": {
+          "white": 2,
+          "black": 4
+        }
+      },
+      "oldWins": 50,
+      "newWins": 6
+    },
+    "standard": {
+      "n": 100,
+      "results": {
+        "cap": 90,
+        "white": 4,
+        "black": 6
+      },
+      "reasons": {
+        "cap": 90,
+        "king-defeated": 10
+      },
+      "finished": [
+        42,
+        115
+      ],
+      "observed": [
+        120,
+        120
+      ],
+      "fullLength": [
+        ">120",
+        ">120"
+      ],
+      "timing": {
+        "n": 11354,
+        "medianUs": 6241,
+        "p95Us": 20712,
+        "depths": {
+          "1": 8180,
+          "2": 3154,
+          "3": 20
+        },
+        "interrupted": 11334
+      },
+      "engines": {
+        "old": {
+          "n": 0,
+          "medianUs": null,
+          "p95Us": null,
+          "depths": {},
+          "interrupted": 0
+        },
+        "new": {
+          "n": 11354,
+          "medianUs": 6241,
+          "p95Us": 20712,
+          "depths": {
+            "1": 8180,
+            "2": 3154,
+            "3": 20
+          },
+          "interrupted": 11334
+        }
+      },
+      "options": {},
+      "encounters": {},
+      "pending": 0,
+      "passOptions": 0,
+      "repeats": 595,
+      "repeatsGames": 90,
+      "kings": 201,
+      "kingsGames": 72,
+      "promotions": 33,
+      "promotionsGames": 32,
+      "offers": 0,
+      "offersGames": 0,
+      "paired": {
+        "changedResult": 69,
+        "bothFinished": 9,
+        "transitions": {
+          "white to cap": 36,
+          "black to cap": 30,
+          "cap to cap": 24,
+          "white to white": 4,
+          "white to black": 2,
+          "black to black": 3,
+          "cap to black": 1
+        },
+        "plies": {
+          "higher": 71,
+          "same": 25,
+          "lower": 4
+        },
+        "repeats": {
+          "higher": 85,
+          "lower": 5,
+          "same": 10
+        },
+        "kings": {
+          "lower": 89,
+          "higher": 5,
+          "same": 6
+        },
+        "promotions": {
+          "same": 66,
+          "higher": 29,
+          "lower": 5
+        }
+      }
+    },
+    "court": {
+      "n": 100,
+      "results": {
+        "cap": 88,
+        "white": 4,
+        "black": 8
+      },
+      "reasons": {
+        "cap": 88,
+        "king-defeated": 12
+      },
+      "finished": [
+        42,
+        115
+      ],
+      "observed": [
+        120,
+        120
+      ],
+      "fullLength": [
+        ">120",
+        ">120"
+      ],
+      "timing": {
+        "n": 11296,
+        "medianUs": 6393,
+        "p95Us": 22369,
+        "depths": {
+          "1": 8176,
+          "2": 3105,
+          "3": 15
+        },
+        "interrupted": 11281
+      },
+      "engines": {
+        "old": {
+          "n": 0,
+          "medianUs": null,
+          "p95Us": null,
+          "depths": {},
+          "interrupted": 0
+        },
+        "new": {
+          "n": 11296,
+          "medianUs": 6393,
+          "p95Us": 22369,
+          "depths": {
+            "1": 8176,
+            "2": 3105,
+            "3": 15
+          },
+          "interrupted": 11281
+        }
+      },
+      "options": {
+        "guard": 68,
+        "leave": 42,
+        "march": 8,
+        "hold": 7
+      },
+      "encounters": {
+        "protection": 68,
+        "knight": 42,
+        "crown": 15
+      },
+      "pending": 1,
+      "passOptions": 7,
+      "repeats": 586,
+      "repeatsGames": 90,
+      "kings": 204,
+      "kingsGames": 73,
+      "promotions": 33,
+      "promotionsGames": 32,
+      "offers": 125,
+      "offersGames": 68,
+      "paired": {
+        "changedResult": 2,
+        "bothFinished": 10,
+        "transitions": {
+          "cap to cap": 88,
+          "white to white": 4,
+          "cap to black": 2,
+          "black to black": 6
+        },
+        "plies": {
+          "same": 98,
+          "lower": 2
+        },
+        "repeats": {
+          "same": 91,
+          "higher": 4,
+          "lower": 5
+        },
+        "kings": {
+          "same": 94,
+          "higher": 5,
+          "lower": 1
+        },
+        "promotions": {
+          "same": 96,
+          "higher": 2,
+          "lower": 2
+        }
+      }
+    }
+  },
+  "queens": {
+    "baseline": {
+      "n": 100,
+      "results": {
+        "cap": 63,
+        "black": 21,
+        "white": 16
+      },
+      "reasons": {
+        "cap": 63,
+        "king-defeated": 37
+      },
+      "finished": [
+        36,
+        72
+      ],
+      "observed": [
+        120,
+        120
+      ],
+      "fullLength": [
+        ">120",
+        ">120"
+      ],
+      "timing": {
+        "n": 8949,
+        "medianUs": 1422,
+        "p95Us": 3559,
+        "depths": {
+          "2": 4503,
+          "1": 1784,
+          "3": 2662
+        },
+        "interrupted": 6287
+      },
+      "engines": {
+        "old": {
+          "n": 8949,
+          "medianUs": 1422,
+          "p95Us": 3559,
+          "depths": {
+            "2": 4503,
+            "1": 1784,
+            "3": 2662
+          },
+          "interrupted": 6287
+        },
+        "new": {
+          "n": 0,
+          "medianUs": null,
+          "p95Us": null,
+          "depths": {},
+          "interrupted": 0
+        }
+      },
+      "options": {},
+      "encounters": {},
+      "pending": 0,
+      "passOptions": 0,
+      "repeats": 1712,
+      "repeatsGames": 69,
+      "kings": 461,
+      "kingsGames": 96,
+      "promotions": 0,
+      "promotionsGames": 0,
+      "offers": 0,
+      "offersGames": 0
+    },
+    "duel": {
+      "n": 100,
+      "results": {
+        "black": 11,
+        "white": 15,
+        "cap": 74
+      },
+      "reasons": {
+        "king-defeated": 26,
+        "cap": 74
+      },
+      "finished": [
+        27,
+        47
+      ],
+      "observed": [
+        120,
+        120
+      ],
+      "fullLength": [
+        ">120",
+        ">120"
+      ],
+      "timing": {
+        "n": 9655,
+        "medianUs": 2518,
+        "p95Us": 6980,
+        "depths": {
+          "1": 1003,
+          "2": 7501,
+          "3": 1151
+        },
+        "interrupted": 8504
+      },
+      "engines": {
+        "old": {
+          "n": 4835,
+          "medianUs": 1323,
+          "p95Us": 3554,
+          "depths": {
+            "2": 4028,
+            "1": 116,
+            "3": 691
+          },
+          "interrupted": 4144
+        },
+        "new": {
+          "n": 4820,
+          "medianUs": 3362,
+          "p95Us": 8833,
+          "depths": {
+            "1": 887,
+            "2": 3473,
+            "3": 460
+          },
+          "interrupted": 4360
+        }
+      },
+      "options": {},
+      "encounters": {},
+      "pending": 0,
+      "passOptions": 0,
+      "repeats": 3027,
+      "repeatsGames": 77,
+      "kings": 232,
+      "kingsGames": 57,
+      "promotions": 0,
+      "promotionsGames": 0,
+      "offers": 0,
+      "offersGames": 0,
+      "winsByEngineAndColor": {
+        "old": {
+          "white": 15,
+          "black": 10
+        },
+        "new": {
+          "white": 0,
+          "black": 1
+        }
+      },
+      "oldWins": 25,
+      "newWins": 1
+    },
+    "standard": {
+      "n": 100,
+      "results": {
+        "cap": 96,
+        "draw": 2,
+        "black": 2
+      },
+      "reasons": {
+        "cap": 96,
+        "fivefold": 2,
+        "king-defeated": 2
+      },
+      "finished": [
+        92,
+        97
+      ],
+      "observed": [
+        120,
+        120
+      ],
+      "fullLength": [
+        ">120",
+        ">120"
+      ],
+      "timing": {
+        "n": 11891,
+        "medianUs": 3330,
+        "p95Us": 8720,
+        "depths": {
+          "1": 2208,
+          "2": 9152,
+          "3": 531
+        },
+        "interrupted": 11360
+      },
+      "engines": {
+        "old": {
+          "n": 0,
+          "medianUs": null,
+          "p95Us": null,
+          "depths": {},
+          "interrupted": 0
+        },
+        "new": {
+          "n": 11891,
+          "medianUs": 3330,
+          "p95Us": 8720,
+          "depths": {
+            "1": 2208,
+            "2": 9152,
+            "3": 531
+          },
+          "interrupted": 11360
+        }
+      },
+      "options": {},
+      "encounters": {},
+      "pending": 0,
+      "passOptions": 0,
+      "repeats": 4384,
+      "repeatsGames": 100,
+      "kings": 34,
+      "kingsGames": 19,
+      "promotions": 0,
+      "promotionsGames": 0,
+      "offers": 0,
+      "offersGames": 0,
+      "paired": {
+        "changedResult": 37,
+        "bothFinished": 3,
+        "transitions": {
+          "cap to cap": 62,
+          "black to cap": 18,
+          "white to cap": 16,
+          "black to draw": 2,
+          "cap to black": 1,
+          "black to black": 1
+        },
+        "plies": {
+          "same": 62,
+          "higher": 37,
+          "lower": 1
+        },
+        "repeats": {
+          "higher": 90,
+          "lower": 9,
+          "same": 1
+        },
+        "kings": {
+          "lower": 92,
+          "same": 7,
+          "higher": 1
+        },
+        "promotions": {
+          "same": 100
+        }
+      }
+    },
+    "court": {
+      "n": 100,
+      "results": {
+        "cap": 96,
+        "draw": 2,
+        "black": 2
+      },
+      "reasons": {
+        "cap": 96,
+        "fivefold": 2,
+        "king-defeated": 2
+      },
+      "finished": [
+        92,
+        97
+      ],
+      "observed": [
+        120,
+        120
+      ],
+      "fullLength": [
+        ">120",
+        ">120"
+      ],
+      "timing": {
+        "n": 11891,
+        "medianUs": 3311,
+        "p95Us": 9059,
+        "depths": {
+          "1": 2210,
+          "2": 9150,
+          "3": 531
+        },
+        "interrupted": 11360
+      },
+      "engines": {
+        "old": {
+          "n": 0,
+          "medianUs": null,
+          "p95Us": null,
+          "depths": {},
+          "interrupted": 0
+        },
+        "new": {
+          "n": 11891,
+          "medianUs": 3311,
+          "p95Us": 9059,
+          "depths": {
+            "1": 2210,
+            "2": 9150,
+            "3": 531
+          },
+          "interrupted": 11360
+        }
+      },
+      "options": {
+        "leave": 14,
+        "guard": 4
+      },
+      "encounters": {
+        "knight": 14,
+        "protection": 4
+      },
+      "pending": 0,
+      "passOptions": 0,
+      "repeats": 4384,
+      "repeatsGames": 100,
+      "kings": 34,
+      "kingsGames": 19,
+      "promotions": 0,
+      "promotionsGames": 0,
+      "offers": 18,
+      "offersGames": 15,
+      "paired": {
+        "changedResult": 0,
+        "bothFinished": 4,
+        "transitions": {
+          "cap to cap": 96,
+          "draw to draw": 2,
+          "black to black": 2
+        },
+        "plies": {
+          "same": 100
+        },
+        "repeats": {
+          "same": 100
+        },
+        "kings": {
+          "same": 100
+        },
+        "promotions": {
+          "same": 100
+        }
+      }
+    }
+  },
+  "exposed": {
+    "baseline": {
+      "n": 100,
+      "results": {
+        "cap": 95,
+        "black": 3,
+        "white": 2
+      },
+      "reasons": {
+        "cap": 95,
+        "king-defeated": 5
+      },
+      "finished": [
+        61,
+        75
+      ],
+      "observed": [
+        120,
+        120
+      ],
+      "fullLength": [
+        ">120",
+        ">120"
+      ],
+      "timing": {
+        "n": 11675,
+        "medianUs": 1315,
+        "p95Us": 3980,
+        "depths": {
+          "3": 1316,
+          "2": 9954,
+          "1": 405
+        },
+        "interrupted": 10359
+      },
+      "engines": {
+        "old": {
+          "n": 11675,
+          "medianUs": 1315,
+          "p95Us": 3980,
+          "depths": {
+            "3": 1316,
+            "2": 9954,
+            "1": 405
+          },
+          "interrupted": 10359
+        },
+        "new": {
+          "n": 0,
+          "medianUs": null,
+          "p95Us": null,
+          "depths": {},
+          "interrupted": 0
+        }
+      },
+      "options": {},
+      "encounters": {},
+      "pending": 0,
+      "passOptions": 0,
+      "repeats": 2212,
+      "repeatsGames": 99,
+      "kings": 200,
+      "kingsGames": 100,
+      "promotions": 8,
+      "promotionsGames": 8,
+      "offers": 0,
+      "offersGames": 0
+    },
+    "duel": {
+      "n": 100,
+      "results": {
+        "cap": 88,
+        "black": 12
+      },
+      "reasons": {
+        "cap": 88,
+        "king-defeated": 12
+      },
+      "finished": [
+        75,
+        97
+      ],
+      "observed": [
+        120,
+        120
+      ],
+      "fullLength": [
+        ">120",
+        ">120"
+      ],
+      "timing": {
+        "n": 11507,
+        "medianUs": 2459,
+        "p95Us": 6518,
+        "depths": {
+          "3": 280,
+          "1": 945,
+          "2": 10282
+        },
+        "interrupted": 11227
+      },
+      "engines": {
+        "old": {
+          "n": 5759,
+          "medianUs": 1342,
+          "p95Us": 3516,
+          "depths": {
+            "3": 148,
+            "2": 5499,
+            "1": 112
+          },
+          "interrupted": 5611
+        },
+        "new": {
+          "n": 5748,
+          "medianUs": 3177,
+          "p95Us": 8796,
+          "depths": {
+            "1": 833,
+            "2": 4783,
+            "3": 132
+          },
+          "interrupted": 5616
+        }
+      },
+      "options": {},
+      "encounters": {},
+      "pending": 0,
+      "passOptions": 0,
+      "repeats": 2724,
+      "repeatsGames": 100,
+      "kings": 172,
+      "kingsGames": 100,
+      "promotions": 15,
+      "promotionsGames": 15,
+      "offers": 0,
+      "offersGames": 0,
+      "winsByEngineAndColor": {
+        "old": {
+          "white": 0,
+          "black": 12
+        },
+        "new": {
+          "white": 0,
+          "black": 0
+        }
+      },
+      "oldWins": 12,
+      "newWins": 0
+    },
+    "standard": {
+      "n": 100,
+      "results": {
+        "cap": 100
+      },
+      "reasons": {
+        "cap": 100
+      },
+      "finished": [
+        null,
+        null
+      ],
+      "observed": [
+        120,
+        120
+      ],
+      "fullLength": [
+        ">120",
+        ">120"
+      ],
+      "timing": {
+        "n": 12000,
+        "medianUs": 3154,
+        "p95Us": 8195,
+        "depths": {
+          "1": 1642,
+          "2": 10223,
+          "3": 135
+        },
+        "interrupted": 11865
+      },
+      "engines": {
+        "old": {
+          "n": 0,
+          "medianUs": null,
+          "p95Us": null,
+          "depths": {},
+          "interrupted": 0
+        },
+        "new": {
+          "n": 12000,
+          "medianUs": 3154,
+          "p95Us": 8195,
+          "depths": {
+            "1": 1642,
+            "2": 10223,
+            "3": 135
+          },
+          "interrupted": 11865
+        }
+      },
+      "options": {},
+      "encounters": {},
+      "pending": 0,
+      "passOptions": 0,
+      "repeats": 3612,
+      "repeatsGames": 100,
+      "kings": 103,
+      "kingsGames": 100,
+      "promotions": 4,
+      "promotionsGames": 4,
+      "offers": 0,
+      "offersGames": 0,
+      "paired": {
+        "changedResult": 5,
+        "bothFinished": 0,
+        "transitions": {
+          "cap to cap": 95,
+          "black to cap": 3,
+          "white to cap": 2
+        },
+        "plies": {
+          "same": 95,
+          "higher": 5
+        },
+        "repeats": {
+          "higher": 88,
+          "lower": 12
+        },
+        "kings": {
+          "same": 65,
+          "lower": 34,
+          "higher": 1
+        },
+        "promotions": {
+          "same": 88,
+          "lower": 8,
+          "higher": 4
+        }
+      }
+    },
+    "court": {
+      "n": 100,
+      "results": {
+        "cap": 100
+      },
+      "reasons": {
+        "cap": 100
+      },
+      "finished": [
+        null,
+        null
+      ],
+      "observed": [
+        120,
+        120
+      ],
+      "fullLength": [
+        ">120",
+        ">120"
+      ],
+      "timing": {
+        "n": 12000,
+        "medianUs": 3109,
+        "p95Us": 8739,
+        "depths": {
+          "1": 1642,
+          "2": 10223,
+          "3": 135
+        },
+        "interrupted": 11865
+      },
+      "engines": {
+        "old": {
+          "n": 0,
+          "medianUs": null,
+          "p95Us": null,
+          "depths": {},
+          "interrupted": 0
+        },
+        "new": {
+          "n": 12000,
+          "medianUs": 3109,
+          "p95Us": 8739,
+          "depths": {
+            "1": 1642,
+            "2": 10223,
+            "3": 135
+          },
+          "interrupted": 11865
+        }
+      },
+      "options": {},
+      "encounters": {},
+      "pending": 0,
+      "passOptions": 0,
+      "repeats": 3612,
+      "repeatsGames": 100,
+      "kings": 103,
+      "kingsGames": 100,
+      "promotions": 4,
+      "promotionsGames": 4,
+      "offers": 0,
+      "offersGames": 0,
+      "paired": {
+        "changedResult": 0,
+        "bothFinished": 0,
+        "transitions": {
+          "cap to cap": 100
+        },
+        "plies": {
+          "same": 100
+        },
+        "repeats": {
+          "same": 100
+        },
+        "kings": {
+          "same": 100
+        },
+        "promotions": {
+          "same": 100
+        }
+      }
+    }
+  },
+  "race": {
+    "baseline": {
+      "n": 100,
+      "results": {
+        "cap": 23,
+        "black": 31,
+        "white": 46
+      },
+      "reasons": {
+        "cap": 23,
+        "king-defeated": 77
+      },
+      "finished": [
+        36,
+        66
+      ],
+      "observed": [
+        40,
+        120
+      ],
+      "fullLength": [
+        40,
+        ">120"
+      ],
+      "timing": {
+        "n": 5851,
+        "medianUs": 1594,
+        "p95Us": 3905,
+        "depths": {
+          "2": 2355,
+          "1": 2079,
+          "3": 1417
+        },
+        "interrupted": 4434
+      },
+      "engines": {
+        "old": {
+          "n": 5851,
+          "medianUs": 1594,
+          "p95Us": 3905,
+          "depths": {
+            "2": 2355,
+            "1": 2079,
+            "3": 1417
+          },
+          "interrupted": 4434
+        },
+        "new": {
+          "n": 0,
+          "medianUs": null,
+          "p95Us": null,
+          "depths": {},
+          "interrupted": 0
+        }
+      },
+      "options": {},
+      "encounters": {},
+      "pending": 0,
+      "passOptions": 0,
+      "repeats": 593,
+      "repeatsGames": 47,
+      "kings": 689,
+      "kingsGames": 100,
+      "promotions": 200,
+      "promotionsGames": 100,
+      "offers": 0,
+      "offersGames": 0
+    },
+    "duel": {
+      "n": 100,
+      "results": {
+        "cap": 66,
+        "black": 17,
+        "white": 16,
+        "draw": 1
+      },
+      "reasons": {
+        "cap": 66,
+        "king-defeated": 33,
+        "fivefold": 1
+      },
+      "finished": [
+        31,
+        51
+      ],
+      "observed": [
+        120,
+        120
+      ],
+      "fullLength": [
+        ">120",
+        ">120"
+      ],
+      "timing": {
+        "n": 9185,
+        "medianUs": 2105,
+        "p95Us": 6185,
+        "depths": {
+          "2": 4993,
+          "1": 1605,
+          "3": 2587
+        },
+        "interrupted": 6598
+      },
+      "engines": {
+        "old": {
+          "n": 4600,
+          "medianUs": 1268,
+          "p95Us": 3216,
+          "depths": {
+            "2": 2780,
+            "3": 1487,
+            "1": 333
+          },
+          "interrupted": 3113
+        },
+        "new": {
+          "n": 4585,
+          "medianUs": 3074,
+          "p95Us": 7632,
+          "depths": {
+            "2": 2213,
+            "1": 1272,
+            "3": 1100
+          },
+          "interrupted": 3485
+        }
+      },
+      "options": {},
+      "encounters": {},
+      "pending": 0,
+      "passOptions": 0,
+      "repeats": 1987,
+      "repeatsGames": 73,
+      "kings": 316,
+      "kingsGames": 84,
+      "promotions": 196,
+      "promotionsGames": 100,
+      "offers": 0,
+      "offersGames": 0,
+      "winsByEngineAndColor": {
+        "old": {
+          "white": 16,
+          "black": 17
+        },
+        "new": {
+          "white": 0,
+          "black": 0
+        }
+      },
+      "oldWins": 33,
+      "newWins": 0
+    },
+    "standard": {
+      "n": 100,
+      "results": {
+        "cap": 96,
+        "draw": 4
+      },
+      "reasons": {
+        "cap": 96,
+        "fivefold": 4
+      },
+      "finished": [
+        95,
+        113
+      ],
+      "observed": [
+        120,
+        120
+      ],
+      "fullLength": [
+        ">120",
+        ">120"
+      ],
+      "timing": {
+        "n": 11914,
+        "medianUs": 3266,
+        "p95Us": 8370,
+        "depths": {
+          "2": 7731,
+          "1": 3528,
+          "3": 655
+        },
+        "interrupted": 11259
+      },
+      "engines": {
+        "old": {
+          "n": 0,
+          "medianUs": null,
+          "p95Us": null,
+          "depths": {},
+          "interrupted": 0
+        },
+        "new": {
+          "n": 11914,
+          "medianUs": 3266,
+          "p95Us": 8370,
+          "depths": {
+            "2": 7731,
+            "1": 3528,
+            "3": 655
+          },
+          "interrupted": 11259
+        }
+      },
+      "options": {},
+      "encounters": {},
+      "pending": 0,
+      "passOptions": 0,
+      "repeats": 3215,
+      "repeatsGames": 100,
+      "kings": 44,
+      "kingsGames": 36,
+      "promotions": 198,
+      "promotionsGames": 100,
+      "offers": 0,
+      "offersGames": 0,
+      "paired": {
+        "changedResult": 78,
+        "bothFinished": 3,
+        "transitions": {
+          "cap to cap": 22,
+          "black to draw": 2,
+          "black to cap": 29,
+          "white to cap": 45,
+          "white to draw": 1,
+          "cap to draw": 1
+        },
+        "plies": {
+          "same": 22,
+          "higher": 77,
+          "lower": 1
+        },
+        "repeats": {
+          "higher": 95,
+          "same": 2,
+          "lower": 3
+        },
+        "kings": {
+          "lower": 100
+        },
+        "promotions": {
+          "same": 98,
+          "lower": 2
+        }
+      }
+    },
+    "court": {
+      "n": 100,
+      "results": {
+        "cap": 96,
+        "draw": 4
+      },
+      "reasons": {
+        "cap": 96,
+        "fivefold": 4
+      },
+      "finished": [
+        95,
+        113
+      ],
+      "observed": [
+        120,
+        120
+      ],
+      "fullLength": [
+        ">120",
+        ">120"
+      ],
+      "timing": {
+        "n": 11914,
+        "medianUs": 3283,
+        "p95Us": 8859,
+        "depths": {
+          "2": 7731,
+          "1": 3528,
+          "3": 655
+        },
+        "interrupted": 11259
+      },
+      "engines": {
+        "old": {
+          "n": 0,
+          "medianUs": null,
+          "p95Us": null,
+          "depths": {},
+          "interrupted": 0
+        },
+        "new": {
+          "n": 11914,
+          "medianUs": 3283,
+          "p95Us": 8859,
+          "depths": {
+            "2": 7731,
+            "1": 3528,
+            "3": 655
+          },
+          "interrupted": 11259
+        }
+      },
+      "options": {},
+      "encounters": {},
+      "pending": 0,
+      "passOptions": 0,
+      "repeats": 3215,
+      "repeatsGames": 100,
+      "kings": 44,
+      "kingsGames": 36,
+      "promotions": 198,
+      "promotionsGames": 100,
+      "offers": 0,
+      "offersGames": 0,
+      "paired": {
+        "changedResult": 0,
+        "bothFinished": 4,
+        "transitions": {
+          "cap to cap": 96,
+          "draw to draw": 4
+        },
+        "plies": {
+          "same": 100
+        },
+        "repeats": {
+          "same": 100
+        },
+        "kings": {
+          "same": 100
+        },
+        "promotions": {
+          "same": 100
+        }
+      }
+    }
+  },
+  "corner": {
+    "baseline": {
+      "n": 100,
+      "results": {
+        "white": 100
+      },
+      "reasons": {
+        "king-defeated": 100
+      },
+      "finished": [
+        2,
+        2
+      ],
+      "observed": [
+        2,
+        2
+      ],
+      "fullLength": [
+        2,
+        2
+      ],
+      "timing": {
+        "n": 240,
+        "medianUs": 1185,
+        "p95Us": 3343,
+        "depths": {
+          "3": 112,
+          "2": 128
+        },
+        "interrupted": 128
+      },
+      "engines": {
+        "old": {
+          "n": 240,
+          "medianUs": 1185,
+          "p95Us": 3343,
+          "depths": {
+            "3": 112,
+            "2": 128
+          },
+          "interrupted": 128
+        },
+        "new": {
+          "n": 0,
+          "medianUs": null,
+          "p95Us": null,
+          "depths": {},
+          "interrupted": 0
+        }
+      },
+      "options": {},
+      "encounters": {},
+      "pending": 0,
+      "passOptions": 0,
+      "repeats": 0,
+      "repeatsGames": 0,
+      "kings": 110,
+      "kingsGames": 100,
+      "promotions": 0,
+      "promotionsGames": 0,
+      "offers": 0,
+      "offersGames": 0
+    },
+    "duel": {
+      "n": 100,
+      "results": {
+        "white": 97,
+        "cap": 3
+      },
+      "reasons": {
+        "king-defeated": 97,
+        "cap": 3
+      },
+      "finished": [
+        2,
+        2
+      ],
+      "observed": [
+        2,
+        2
+      ],
+      "fullLength": [
+        2,
+        2
+      ],
+      "timing": {
+        "n": 634,
+        "medianUs": 2469,
+        "p95Us": 5087,
+        "depths": {
+          "3": 90,
+          "2": 492,
+          "1": 52
+        },
+        "interrupted": 544
+      },
+      "engines": {
+        "old": {
+          "n": 317,
+          "medianUs": 1196,
+          "p95Us": 2619,
+          "depths": {
+            "3": 90,
+            "2": 227
+          },
+          "interrupted": 227
+        },
+        "new": {
+          "n": 317,
+          "medianUs": 3234,
+          "p95Us": 6267,
+          "depths": {
+            "2": 265,
+            "1": 52
+          },
+          "interrupted": 317
+        }
+      },
+      "options": {},
+      "encounters": {},
+      "pending": 0,
+      "passOptions": 0,
+      "repeats": 146,
+      "repeatsGames": 4,
+      "kings": 107,
+      "kingsGames": 100,
+      "promotions": 0,
+      "promotionsGames": 0,
+      "offers": 0,
+      "offersGames": 0,
+      "winsByEngineAndColor": {
+        "old": {
+          "white": 50,
+          "black": 0
+        },
+        "new": {
+          "white": 47,
+          "black": 0
+        }
+      },
+      "oldWins": 50,
+      "newWins": 47
+    },
+    "standard": {
+      "n": 100,
+      "results": {
+        "white": 98,
+        "cap": 2
+      },
+      "reasons": {
+        "king-defeated": 98,
+        "cap": 2
+      },
+      "finished": [
+        2,
+        2
+      ],
+      "observed": [
+        2,
+        2
+      ],
+      "fullLength": [
+        2,
+        2
+      ],
+      "timing": {
+        "n": 468,
+        "medianUs": 3172,
+        "p95Us": 10300,
+        "depths": {
+          "2": 383,
+          "1": 85
+        },
+        "interrupted": 468
+      },
+      "engines": {
+        "old": {
+          "n": 0,
+          "medianUs": null,
+          "p95Us": null,
+          "depths": {},
+          "interrupted": 0
+        },
+        "new": {
+          "n": 468,
+          "medianUs": 3172,
+          "p95Us": 10300,
+          "depths": {
+            "2": 383,
+            "1": 85
+          },
+          "interrupted": 468
+        }
+      },
+      "options": {},
+      "encounters": {},
+      "pending": 0,
+      "passOptions": 0,
+      "repeats": 92,
+      "repeatsGames": 2,
+      "kings": 108,
+      "kingsGames": 100,
+      "promotions": 0,
+      "promotionsGames": 0,
+      "offers": 0,
+      "offersGames": 0,
+      "paired": {
+        "changedResult": 2,
+        "bothFinished": 98,
+        "transitions": {
+          "white to white": 98,
+          "white to cap": 2
+        },
+        "plies": {
+          "same": 98,
+          "higher": 2
+        },
+        "repeats": {
+          "same": 98,
+          "higher": 2
+        },
+        "kings": {
+          "same": 98,
+          "lower": 2
+        },
+        "promotions": {
+          "same": 100
+        }
+      }
+    },
+    "court": {
+      "n": 100,
+      "results": {
+        "white": 98,
+        "cap": 2
+      },
+      "reasons": {
+        "king-defeated": 98,
+        "cap": 2
+      },
+      "finished": [
+        2,
+        2
+      ],
+      "observed": [
+        2,
+        2
+      ],
+      "fullLength": [
+        2,
+        2
+      ],
+      "timing": {
+        "n": 468,
+        "medianUs": 3121,
+        "p95Us": 7778,
+        "depths": {
+          "2": 383,
+          "1": 85
+        },
+        "interrupted": 468
+      },
+      "engines": {
+        "old": {
+          "n": 0,
+          "medianUs": null,
+          "p95Us": null,
+          "depths": {},
+          "interrupted": 0
+        },
+        "new": {
+          "n": 468,
+          "medianUs": 3121,
+          "p95Us": 7778,
+          "depths": {
+            "2": 383,
+            "1": 85
+          },
+          "interrupted": 468
+        }
+      },
+      "options": {
+        "hold": 10
+      },
+      "encounters": {
+        "crown": 10
+      },
+      "pending": 0,
+      "passOptions": 10,
+      "repeats": 92,
+      "repeatsGames": 2,
+      "kings": 108,
+      "kingsGames": 100,
+      "promotions": 0,
+      "promotionsGames": 0,
+      "offers": 10,
+      "offersGames": 10,
+      "paired": {
+        "changedResult": 0,
+        "bothFinished": 98,
+        "transitions": {
+          "white to white": 98,
+          "cap to cap": 2
+        },
+        "plies": {
+          "same": 100
+        },
+        "repeats": {
+          "same": 100
+        },
+        "kings": {
+          "same": 100
+        },
+        "promotions": {
+          "same": 100
+        }
+      }
+    }
+  },
+  "escape": {
+    "baseline": {
+      "n": 100,
+      "results": {
+        "white": 99,
+        "cap": 1
+      },
+      "reasons": {
+        "king-defeated": 99,
+        "cap": 1
+      },
+      "finished": [
+        12,
+        16
+      ],
+      "observed": [
+        12,
+        16
+      ],
+      "fullLength": [
+        12,
+        16
+      ],
+      "timing": {
+        "n": 1200,
+        "medianUs": 1150,
+        "p95Us": 2595,
+        "depths": {
+          "3": 472,
+          "2": 728
+        },
+        "interrupted": 728
+      },
+      "engines": {
+        "old": {
+          "n": 1200,
+          "medianUs": 1150,
+          "p95Us": 2595,
+          "depths": {
+            "3": 472,
+            "2": 728
+          },
+          "interrupted": 728
+        },
+        "new": {
+          "n": 0,
+          "medianUs": null,
+          "p95Us": null,
+          "depths": {},
+          "interrupted": 0
+        }
+      },
+      "options": {},
+      "encounters": {},
+      "pending": 0,
+      "passOptions": 0,
+      "repeats": 37,
+      "repeatsGames": 1,
+      "kings": 273,
+      "kingsGames": 100,
+      "promotions": 0,
+      "promotionsGames": 0,
+      "offers": 0,
+      "offersGames": 0
+    },
+    "duel": {
+      "n": 100,
+      "results": {
+        "cap": 34,
+        "white": 66
+      },
+      "reasons": {
+        "cap": 34,
+        "king-defeated": 66
+      },
+      "finished": [
+        12,
+        16
+      ],
+      "observed": [
+        12,
+        120
+      ],
+      "fullLength": [
+        12,
+        ">120"
+      ],
+      "timing": {
+        "n": 5180,
+        "medianUs": 2707,
+        "p95Us": 7032,
+        "depths": {
+          "3": 433,
+          "2": 4063,
+          "1": 684
+        },
+        "interrupted": 4747
+      },
+      "engines": {
+        "old": {
+          "n": 2590,
+          "medianUs": 1288,
+          "p95Us": 3074,
+          "depths": {
+            "3": 433,
+            "2": 2157
+          },
+          "interrupted": 2157
+        },
+        "new": {
+          "n": 2590,
+          "medianUs": 3433,
+          "p95Us": 8808,
+          "depths": {
+            "2": 1906,
+            "1": 684
+          },
+          "interrupted": 2590
+        }
+      },
+      "options": {},
+      "encounters": {},
+      "pending": 0,
+      "passOptions": 0,
+      "repeats": 1488,
+      "repeatsGames": 39,
+      "kings": 194,
+      "kingsGames": 84,
+      "promotions": 0,
+      "promotionsGames": 0,
+      "offers": 0,
+      "offersGames": 0,
+      "winsByEngineAndColor": {
+        "old": {
+          "white": 50,
+          "black": 0
+        },
+        "new": {
+          "white": 16,
+          "black": 0
+        }
+      },
+      "oldWins": 50,
+      "newWins": 16
+    },
+    "standard": {
+      "n": 100,
+      "results": {
+        "cap": 66,
+        "white": 34
+      },
+      "reasons": {
+        "cap": 66,
+        "king-defeated": 34
+      },
+      "finished": [
+        12,
+        88
+      ],
+      "observed": [
+        120,
+        120
+      ],
+      "fullLength": [
+        ">120",
+        ">120"
+      ],
+      "timing": {
+        "n": 8926,
+        "medianUs": 3257,
+        "p95Us": 7500,
+        "depths": {
+          "1": 2182,
+          "2": 6744
+        },
+        "interrupted": 8926
+      },
+      "engines": {
+        "old": {
+          "n": 0,
+          "medianUs": null,
+          "p95Us": null,
+          "depths": {},
+          "interrupted": 0
+        },
+        "new": {
+          "n": 8926,
+          "medianUs": 3257,
+          "p95Us": 7500,
+          "depths": {
+            "1": 2182,
+            "2": 6744
+          },
+          "interrupted": 8926
+        }
+      },
+      "options": {},
+      "encounters": {},
+      "pending": 0,
+      "passOptions": 0,
+      "repeats": 2748,
+      "repeatsGames": 78,
+      "kings": 131,
+      "kingsGames": 76,
+      "promotions": 0,
+      "promotionsGames": 0,
+      "offers": 0,
+      "offersGames": 0,
+      "paired": {
+        "changedResult": 65,
+        "bothFinished": 34,
+        "transitions": {
+          "white to cap": 65,
+          "white to white": 34,
+          "cap to cap": 1
+        },
+        "plies": {
+          "higher": 77,
+          "same": 23
+        },
+        "repeats": {
+          "higher": 77,
+          "same": 22,
+          "lower": 1
+        },
+        "kings": {
+          "lower": 66,
+          "same": 34
+        },
+        "promotions": {
+          "same": 100
+        }
+      }
+    },
+    "court": {
+      "n": 100,
+      "results": {
+        "cap": 66,
+        "white": 34
+      },
+      "reasons": {
+        "cap": 66,
+        "king-defeated": 34
+      },
+      "finished": [
+        12,
+        88
+      ],
+      "observed": [
+        120,
+        120
+      ],
+      "fullLength": [
+        ">120",
+        ">120"
+      ],
+      "timing": {
+        "n": 8926,
+        "medianUs": 3263,
+        "p95Us": 8305,
+        "depths": {
+          "1": 2182,
+          "2": 6744
+        },
+        "interrupted": 8926
+      },
+      "engines": {
+        "old": {
+          "n": 0,
+          "medianUs": null,
+          "p95Us": null,
+          "depths": {},
+          "interrupted": 0
+        },
+        "new": {
+          "n": 8926,
+          "medianUs": 3263,
+          "p95Us": 8305,
+          "depths": {
+            "1": 2182,
+            "2": 6744
+          },
+          "interrupted": 8926
+        }
+      },
+      "options": {
+        "hold": 74
+      },
+      "encounters": {
+        "crown": 74
+      },
+      "pending": 0,
+      "passOptions": 74,
+      "repeats": 2748,
+      "repeatsGames": 78,
+      "kings": 131,
+      "kingsGames": 76,
+      "promotions": 0,
+      "promotionsGames": 0,
+      "offers": 74,
+      "offersGames": 74,
+      "paired": {
+        "changedResult": 0,
+        "bothFinished": 34,
+        "transitions": {
+          "cap to cap": 66,
+          "white to white": 34
+        },
+        "plies": {
+          "same": 100
+        },
+        "repeats": {
+          "same": 100
+        },
+        "kings": {
+          "same": 100
+        },
+        "promotions": {
+          "same": 100
+        }
+      }
+    }
+  }
+}

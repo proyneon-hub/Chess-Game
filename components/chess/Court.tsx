@@ -1,8 +1,6 @@
 import { useEffect, useRef } from "react";
-import type { Decision } from "@/lib/battle/court";
-import type { LocalEngine } from "@/hooks/useLocalGame";
-import { pieceName } from "@/lib/chess";
-import type { GameState } from "@/lib/game/types";
+import type { PublicGame } from "@/lib/game/publicState";
+import { pieceName, sameSquare, type Square } from "@/lib/chess";
 const titles = {
   knight: "The wounded knight",
   protection: "A dispute over protection",
@@ -10,20 +8,20 @@ const titles = {
 };
 export function Court({
   game,
-  engine: { decision, options, optionId, roster },
+  canChoose,
   choose,
 }: {
-  game: GameState;
-  engine: LocalEngine;
-  choose: (a: Decision) => void;
+  game: PublicGame;
+  canChoose: boolean;
+  choose: (index: number) => void;
 }) {
   const court = game.court!,
     pending = court.pending,
     heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
-    if (pending && game.sideToMove === "white") heading.current?.focus();
-  }, [pending, game.sideToMove]);
-  const pieces = [...roster(game, "white"), ...roster(game, "black")];
+    if (pending && canChoose) heading.current?.focus();
+  }, [pending, canChoose]);
+  const pieces = [...court.white.pieces, ...court.black.pieces];
   return (
     <section
       aria-label="Court Decisions"
@@ -38,13 +36,13 @@ export function Court({
       <div aria-live="polite">
         {game.status === "active" &&
           [court.white, court.black].map((c, i) => {
-            const label = (id: string) =>
-              pieces.find((p) => p.id === id)?.label;
+            const label = (sq: Square | null) =>
+              sq && pieces.find((p) => sameSquare(p.sq, sq))?.label;
             return (
               <div key={i}>
                 {c.rest && (
                   <p>
-                    {label(c.rest.id)} on leave · {c.rest.left} actions left.
+                    {label(c.rest.sq)} on leave · {c.rest.left} actions left.
                     Moving breaks leave and costs 1 trust.
                   </p>
                 )}
@@ -79,17 +77,19 @@ export function Court({
           >
             {titles[pending.kind]}
           </h2>
-          {game.sideToMove === "black" ? (
-            <p>Black is deciding…</p>
+          {!canChoose ? (
+            <p>
+              {game.sideToMove === "black" ? "Black" : "White"} is deciding…
+            </p>
           ) : (
             <>
               <p>Choose before moving. You can still inspect the board.</p>
-              {options(game).map((o) => (
+              {court.options.map((o, index) => (
                 <button
-                  key={optionId(o)}
+                  key={index}
                   disabled={o.disabled}
                   className="block w-full rounded border border-stone-500 p-3 text-left enabled:hover:bg-stone-800 disabled:border-dashed disabled:text-stone-400"
-                  onClick={() => choose(decision(game, o))}
+                  onClick={() => choose(index)}
                 >
                   <strong>
                     {o.label}
@@ -107,8 +107,8 @@ export function Court({
           Piece histories
         </summary>
         <ul className="max-h-64 space-y-2 overflow-auto">
-          {pieces.map(({ id, label, d }) => (
-            <li key={id}>
+          {pieces.map(({ label, d }) => (
+            <li key={label}>
               <strong>
                 {label} {d.titles.join(" · ")}
               </strong>
