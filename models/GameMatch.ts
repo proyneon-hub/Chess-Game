@@ -37,4 +37,4 @@ gameMatchSchema.index({ whitePlayerId: 1, blackPlayerId: 1, createdAt: -1 });
 export const GameMatch =
   (models.GameMatch as
     Model<InferSchemaType<typeof gameMatchSchema>> | undefined) ||
-  model("GameMatch", gameMatchSchema);
+  model<InferSchemaType<typeof gameMatchSchema>>("GameMatch", gameMatchSchema);

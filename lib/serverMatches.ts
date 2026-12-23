@@ -117,7 +117,7 @@ export async function joinServerMatch(
       $set: { blackPlayerId: playerId, expiresAt: expiry() },
       $inc: { version: 1 },
     },
-    { new: true },
+    { returnDocument: "after" },
   ).lean();
   return claimed
     ? response(200, null, publicMatch(stored(claimed), playerId))
@@ -243,7 +243,7 @@ export async function submitServerMove(
       },
       $inc: { version: 1 },
     },
-    { new: true },
+    { returnDocument: "after" },
   ).lean();
   if (updated)
     return response(200, null, publicMatch(stored(updated), playerId));
