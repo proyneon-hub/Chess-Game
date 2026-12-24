@@ -17,7 +17,7 @@ The full rules, the stat table and the balance measurements are in [docs/battle-
 
 ## Run
 
-Use Node **22.13+ or 24** and npm. The framework is Next.js 15.5 / React 19.
+Use Node **22.13+ or 24** and npm. The framework is Next.js 16.5 / React 19.
 
 ```sh
 npm ci
@@ -72,6 +72,8 @@ The repository root is the application and deployment root.
 ## Deployment
 
 Vercel builds the connected GitHub repository. Pushes to `main` trigger Production deployments; feature branches receive preview deployments. Play at the public production domain, [test-chess-game-roy-kappa-five.vercel.app](https://test-chess-game-roy-kappa-five.vercel.app). Vercel's generated deployment and team URLs are sign-in protected; share the public production domain. The project uses the repository root and Node 24; `vercel.json` explicitly selects the Next.js framework.
+
+Next.js 16 brings the patched PostCSS dependency. The development and build scripts explicitly select Webpack to preserve the computer opponent's worker bundling. The build runs ESLint with the Next.js Core Web Vitals preset because Next.js 16 removed its built-in lint step.
 
 Configure `MONGODB_URI` and a stable, long random `CHESS_AUTH_SECRET` in Vercel's Production environment for private online games. Keep the signing secret stable across releases so existing guest sessions retain access. To rotate it, move the old value to `CHESS_AUTH_SECRET_PREVIOUS`; guests are re-signed on their next request, and the previous secret can be removed after 30 days.
 
