@@ -39,6 +39,22 @@ export default function ChessBoard() {
     online = useOnlineMatch(),
     { open, leave } = online,
     { restoreSaved, save } = local;
+  const onlineVersion = online.remote?.version,
+    localRevision = local.game?.revision;
+  const [selectionVersion, setSelectionVersion] = useState({
+    onlineVersion,
+    localRevision,
+  });
+  // Clear interactions from the previous board before rendering a new version.
+  if (
+    selectionVersion.onlineVersion !== onlineVersion ||
+    selectionVersion.localRevision !== localRevision
+  ) {
+    setSelectionVersion({ onlineVersion, localRevision });
+    setSelected(null);
+    setPreview(null);
+    setPromotion(null);
+  }
   // Null while an online match opens or the local engine loads.
   const visible: PublicGame | null =
       kind === "online" ? (online.remote?.state ?? null) : local.view,
@@ -86,9 +102,13 @@ export default function ChessBoard() {
   useEffect(() => {
     const id = new URLSearchParams(location.search).get("match");
     if (id) {
-      setKind("online");
-      void open(id);
-      return;
+      // Start the invite after mount. Cleanup cancels a discarded mount
+      // before it can open a second request.
+      const timer = window.setTimeout(() => {
+        setKind("online");
+        void open(id);
+      }, 0);
+      return () => window.clearTimeout(timer);
     }
     // Only a stored game pulls in the rules engine before a mode is chosen.
     if (readLocalSave())
@@ -113,11 +133,6 @@ export default function ChessBoard() {
     local.game.status === "active";
   const confirmDiscard = (action: () => void) => () =>
     inProgress ? setConfirming(() => action) : action();
-  useEffect(() => {
-    setSelected(null);
-    setPreview(null);
-    setPromotion(null);
-  }, [online.remote?.version, local.game?.revision]);
   const clearUrl = () => history.replaceState({}, "", location.pathname);
   const start = (mode: "local" | "computer") => {
     leave();
