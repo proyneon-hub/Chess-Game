@@ -73,8 +73,9 @@ the same attack rolls the same dice.
 ## Computer opponent
 
 The worker searches legal Battle Chess actions, including all four promotions.
-For each attack it calls `strike` on every independent pair of d6 rolls. Within
-one action it groups rolls by remaining attacker and defender HP. Overkill can
+On the first occurrence of a combat matchup in a search, the worker calls
+`strike` on every independent pair of d6 rolls. It caches the resulting
+probabilities grouped by remaining attacker and defender HP. Overkill can
 produce the same position, while different wounds can change the best reply.
 Each outcome gets its own reply search before the scores are averaged. The
 worker receives visible stats and rules and has no access to the game's dice
@@ -87,9 +88,15 @@ stream.
 | Advanced | 5                     | 1.5 s      | 5 s             | Deeper iterative search |
 
 At depth two every root action faces the opponent's best immediate reply
-for each outcome. At depth three with six or fewer pieces, the search also
-considers one more attack or promotion at the horizon if it improves on
-the static score. Advanced can then search full fourth and fifth plies.
+for each outcome. At the horizon, Normal credits the side to move for its
+best available strike using the current combat odds. This also helps the
+completed two-ply search assess threats when the third ply runs out of time.
+In sparse positions, Normal can bring its king into play to help convert a
+material lead. It also gives a modest penalty to a quiet return to a position
+already visited when that move would leave the game active.
+At depth three with six or fewer pieces, Advanced considers one more attack
+or promotion at the horizon if it improves on the static score. Advanced can
+then search full fourth and fifth plies.
 Actual depth depends on the position and available time. The first action's
 one-ply evaluation is indivisible, even with a zero deadline or tiny node cap.
 A timeout during that pass keeps only complete scores eligible to win.

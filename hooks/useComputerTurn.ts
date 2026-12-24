@@ -121,6 +121,7 @@ export function useComputerTurn(
           depth: level.depth,
           budgetMs: level.budgetMs,
           spreadCp: level.spreadCp,
+          tacticalHorizon: level.tacticalHorizon,
           positions: game.positions,
           // Quiet routes are advisory only. Old saves need no new fields.
           recentRoutes: game.moves
