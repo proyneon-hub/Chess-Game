@@ -43,7 +43,10 @@ const base = DEFAULT_CONFIG.battle,
   };
 const level = (
   name: string,
-): { depth: number; budgetMs: number; spreadCp?: number } =>
+): Pick<
+  (typeof DIFFICULTY)[Difficulty],
+  "depth" | "budgetMs" | "spreadCp" | "tacticalHorizon"
+> =>
   /^d\d+$/.test(name)
     ? { depth: Number(name.slice(1)), budgetMs: 1000 }
     : DIFFICULTY[name as Difficulty];
@@ -86,6 +89,7 @@ function play(seed: number, players: Record<Side, string>) {
         side: s.sideToMove,
         units: unitGrid(s),
         depth: l.depth,
+        tacticalHorizon: l.tacticalHorizon,
         budgetMs: nodes ? 600000 : l.budgetMs,
         maxNodes: nodes,
         // A little spread keeps mirror games from repeating each other.

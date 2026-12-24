@@ -2,6 +2,7 @@ import { expect, it, vi } from "vitest";
 import { type Square } from "@/lib/chess";
 import { positionKey } from "@/lib/chessRules";
 import { DIFFICULTY } from "@/lib/ai/difficulty";
+import { allBattleMoves } from "@/lib/battle/moves";
 import { unitGrid } from "@/lib/battle/resolve";
 import { outcomes, searchBattle } from "@/lib/battle/search";
 import { movesFor, submitMove } from "@/lib/game";
@@ -108,6 +109,43 @@ it("discards an interrupted iteration and finishes the first action even at a ze
   expect(expired.completedDepth).toBe(0);
   expect(expired.nodes).toBe(outcomes(input, expired.moves[0]).length);
   expect(submitMove(s, expired.moves[0]).requestAccepted).toBe(true);
+});
+
+it("sets up a strike against every retreat with only two completed plies", () => {
+  const s = boardFixture([
+    ["K", [3, 3]],
+    ["k", [7, 7]],
+    ["Q", [3, 0]],
+    ["R", [6, 0]],
+  ]);
+  unitAt(s, [7, 7]).hp = 2;
+  const input = inputFor(s);
+  const twoPly = searchBattle({ ...input, depth: 2 });
+  const result = searchBattle({ ...input, maxNodes: twoPly.nodes + 2 });
+
+  expect(result.completedDepth).toBe(2);
+  expect(result.moves[0]).toEqual({
+    from: [3, 0],
+    to: [2, 1],
+    side: "white",
+  });
+  const after = outcomes(input, result.moves[0])[0].node;
+  const replies = allBattleMoves(after.board, "black", after.rights);
+  expect(replies).toHaveLength(3);
+  for (const reply of replies) {
+    const next = outcomes(after, reply)[0].node;
+    const kingAttacks = allBattleMoves(next.board, "white", next.rights).filter(
+      ({ to: [r, c] }) => next.board[r][c] === "k",
+    );
+    const defeatOdds = kingAttacks.map((attack) =>
+      outcomes(next, attack).reduce(
+        (p, { node, p: weight }) =>
+          p + (node.board.some((row) => row.includes("k")) ? 0 : weight),
+        0,
+      ),
+    );
+    expect(Math.max(...defeatOdds)).toBeGreaterThanOrEqual(26 / 36);
+  }
 });
 
 it("recognizes a fivefold escape but never counts a wound on an unchanged board as a repeat", () => {

@@ -27,6 +27,8 @@ export type BattleSearchInput = {
   depth: number;
   budgetMs: number;
   maxNodes?: number;
+  /** Estimate the available strike at the horizon instead of extending it. */
+  tacticalHorizon?: boolean;
   /** Recent quiet king moves, used only for choosing between similar defences. */
   recentRoutes?: string[];
   /** Live counts since the last irreversible move, including every HP change. */
@@ -83,6 +85,28 @@ export function evaluateBattle(board: Board, units: UnitGrid): number {
     }
   return score;
 }
+// In a material advantage, bring the king into range to cut off retreats.
+function endgamePressure(n: Node) {
+  const kings = [null, null] as ([number, number] | null)[];
+  const strength = [0, 0];
+  for (let r = 0; r < 8; r++)
+    for (let c = 0; c < 8; c++) {
+      const p = n.board[r][c];
+      if (!p) continue;
+      const index = Number(!isWhite(p));
+      if (p.toLowerCase() === "k") kings[index] = [r, c];
+      else strength[index] += worth(p, n.units[r][c]!);
+    }
+  const lead = strength[0] - strength[1];
+  if (Math.abs(lead) < 300) return 0;
+  const [wr, wc] = kings[0]!,
+    [br, bc] = kings[1]!;
+  const [r, c] = lead > 0 ? [br, bc] : [wr, wc];
+  const distance = Math.max(Math.abs(wr - br), Math.abs(wc - bc));
+  const edge = Math.min(r, c, 7 - r, 7 - c);
+  return Math.sign(lead) * (30 * (7 - distance) + 25 * (3 - edge));
+}
+
 const worth = (p: string, u: BattleUnit) =>
   p.toLowerCase() === "k"
     ? KING_HP * u.maxHp
@@ -149,7 +173,16 @@ export function outcomes(
   m: BattleMove,
   rules: BattleRules = BATTLE_RULES,
 ) {
-  const results = rawOutcomes(n, m, rules);
+  return moveOutcomes(n, m, rules, (a, d) => strikeDistribution(a, d, rules));
+}
+
+function moveOutcomes(
+  n: Node,
+  m: BattleMove,
+  rules: BattleRules,
+  distribution: ReturnType<typeof distributionCache>,
+) {
+  const results = rawOutcomes(n, m, rules, distribution);
   const actor = n.units[m.from[0]][m.from[1]]!;
   if (
     !n.units.some((row) =>
@@ -187,16 +220,8 @@ export function outcomes(
   }
   return results;
 }
-function rawOutcomes(
-  n: Node,
-  m: BattleMove,
-  rules: BattleRules = BATTLE_RULES,
-) {
-  const t = battleTarget(n.board, m.from, m.to);
-  if (!t) return [{ p: 1, node: advance(n, m, rules) }];
-  const [r, c] = m.from,
-    a = n.units[r][c]!,
-    d = n.units[t[0]][t[1]]!;
+// Cache dice distributions, never boards, unit objects, or move outcomes.
+function strikeDistribution(a: BattleUnit, d: BattleUnit, rules: BattleRules) {
   const groups = new Map<
     string,
     { attackerHp: number; defenderHp: number; count: number }
@@ -209,8 +234,41 @@ function rawOutcomes(
       if (group) group.count++;
       else groups.set(key, { attackerHp, defenderHp, count: 1 });
     }
-  return Array.from(groups.values(), ({ attackerHp, defenderHp, count }) => {
-    const p = count / rules.die ** 2;
+  return Array.from(groups.values(), ({ attackerHp, defenderHp, count }) => ({
+    attackerHp,
+    defenderHp,
+    p: count / rules.die ** 2,
+  }));
+}
+
+function distributionCache(rules: BattleRules) {
+  const distributions = new Map<
+    string,
+    ReturnType<typeof strikeDistribution>
+  >();
+  return (a: BattleUnit, d: BattleUnit) => {
+    const key = `${a.attack - d.defence},${a.hp},${d.hp},${Number(!!d.guarded)}`;
+    let result = distributions.get(key);
+    if (!result) {
+      result = strikeDistribution(a, d, rules);
+      distributions.set(key, result);
+    }
+    return result;
+  };
+}
+
+function rawOutcomes(
+  n: Node,
+  m: BattleMove,
+  rules: BattleRules,
+  distribution: ReturnType<typeof distributionCache>,
+) {
+  const t = battleTarget(n.board, m.from, m.to);
+  if (!t) return [{ p: 1, node: advance(n, m, rules) }];
+  const [r, c] = m.from,
+    a = n.units[r][c]!,
+    d = n.units[t[0]][t[1]]!;
+  return distribution(a, d).map(({ attackerHp, defenderHp, p }) => {
     if (!defenderHp) return { p, node: advance(n, m, rules) };
     const units = cloneUnits(n.units),
       rights = {
@@ -251,11 +309,13 @@ export function searchBattle(
     deadline = start + input.budgetMs,
     rules = input.battle ?? BATTLE_RULES,
     chances = oddsCache(rules),
+    distribution = distributionCache(rules),
     timeout = {};
   let nodes = 0,
     completedDepth = 0;
   const root: Node = input,
     side = input.side,
+    tacticalHorizon = input.tacticalHorizon,
     sparse = root.board.flat().filter(Boolean).length <= 6;
   const ordered = (n: Node, s: Side) =>
     allBattleMoves(n.board, s, n.rights, true)
@@ -326,6 +386,22 @@ export function searchBattle(
       best =
         (s === "white" ? 1 : -1) * evaluateBattle(n.board, n.units) +
         2 * mobility;
+      if (tacticalHorizon) {
+        // The side to move at the horizon can use an existing attack before
+        // its opponent can retreat. Use the exact dice odds to value that
+        // opportunity without adding a full ply of reply generation.
+        let strikeValue = 0;
+        for (const move of moves)
+          strikeValue = Math.max(
+            strikeValue,
+            expectedGain(n, move, rules, chances),
+          );
+        return (
+          best +
+          strikeValue * 0.5 +
+          (sparse ? (s === "white" ? 1 : -1) * endgamePressure(n) : 0)
+        );
+      }
       if (!extend) return best;
       // One optional tactical continuation at the sparse horizon.
       alpha = Math.max(alpha, best);
@@ -335,7 +411,7 @@ export function searchBattle(
     for (const m of moves) {
       if (!depth && !m.promotion && !battleTarget(n.board, m.from, m.to))
         continue;
-      const outs = outcomes(n, m, rules);
+      const outs = moveOutcomes(n, m, rules, distribution);
       let score = 0;
       // Only deterministic edges can inherit the parent alpha-beta window.
       for (const { p, node } of outs)
@@ -374,7 +450,12 @@ export function searchBattle(
           loss = 0,
           hp = 0,
           repeat = 0;
-        for (const { node, p } of outcomes(root, move, rules)) {
+        for (const { node, p } of moveOutcomes(
+          root,
+          move,
+          rules,
+          distribution,
+        )) {
           score -=
             p *
             value(
@@ -403,7 +484,10 @@ export function searchBattle(
           loss = ranked[scored.length].loss;
           hp = ranked[scored.length].hp;
         }
-        score -= KING_HP * hp;
+        // The two-ply search already accounts for damage from the reply.
+        // Preserve the independent defeat-odds ranking at every depth.
+        if (!tacticalHorizon || depth === 1) score -= KING_HP * hp;
+        if (tacticalHorizon && repeat < 4) score -= 40 * repeat;
         const backtrack =
           root.board[move.from[0]][move.from[1]]?.toLowerCase() === "k" &&
           !battleTarget(root.board, move.from, move.to) &&
